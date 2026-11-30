@@ -1,0 +1,12 @@
+[deps]
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+PicoGPT = "11cc46c4-5598-48dd-ab64-4864073129bd"
+Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[sources]
+PicoGPT = {url = "https://github.com/tobiasosborne/PicoGPT.jl", rev = "1d4aabf465e1ab5ad28b934b7593cb35daaaff32"}
+
+[compat]
+julia = "1.11"
