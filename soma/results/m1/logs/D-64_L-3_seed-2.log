@@ -1,0 +1,42 @@
+filesystem agent: D = 64, L = 3, H = 4, 153176 parameters, seed 2, 6000 steps of 256, η = 0.002, data fresh, 16 threads
+step    500  loss 0.024595  tokens 0.986299  requests 0.71680  (241 s)
+step   1000  loss 0.020673  tokens 0.989009  requests 0.72559  (465 s)
+step   1500  loss 0.019244  tokens 0.990680  requests 0.80762  (688 s)
+step   2000  loss 0.010844  tokens 0.994171  requests 0.86719  (902 s)
+step   2500  loss 0.001128  tokens 0.999517  requests 0.98730  (1108 s)
+step   3000  loss 0.000851  tokens 0.999703  requests 0.99219  (1308 s)
+step   3500  loss 0.000100  tokens 0.999814  requests 0.99512  (1494 s)
+step   4000  loss 0.000069  tokens 0.999889  requests 0.99512  (1669 s)
+step   4500  loss 0.000031  tokens 0.999963  requests 0.99902  (1858 s)
+step   5000  loss 0.000006  tokens 0.999926  requests 0.99805  (2035 s)
+step   5500  loss 0.000003  tokens 1.000000  requests 1.00000  (2210 s)
+step   6000  loss 0.000001  tokens 1.000000  requests 1.00000  (2382 s)
+
+teacher-forced, 20000 samples: tokens wrong 2 of 516542 (ε = 3.87e-06); requests wrong 2 (1.00e-04); 25.8 agent tokens per request
+  role        tokens    wrong       rate  first wrong
+  op           97380        0   0.00e+00            0
+  const       197908        0   0.00e+00            0
+  copy        135831        0   0.00e+00            0
+  count         9934        0   0.00e+00            0
+  carry          142        0   0.00e+00            0
+  decide       75347        2   2.65e-05            2
+  decisions, by comparison and whether its sides were equal:
+    end   different    3949 decisions,     0 wrong (0.00e+00)
+    end   equal        3168 decisions,     0 wrong (0.00e+00)
+    free  different    7078 decisions,     0 wrong (0.00e+00)
+    free  equal        4441 decisions,     0 wrong (0.00e+00)
+    name  different   39244 decisions,     2 wrong (5.10e-05)
+    name  equal        5509 decisions,     0 wrong (0.00e+00)
+    open  different    9516 decisions,     0 wrong (0.00e+00)
+    open  equal        2442 decisions,     0 wrong (0.00e+00)
+  CLOSE  fails        616 requests,     0 wrong (0.00e+00)
+  CLOSE  succeeds    2399 requests,     0 wrong (0.00e+00)
+  OPEN   fails       3601 requests,     1 wrong (2.78e-04)
+  OPEN   succeeds    4441 requests,     1 wrong (2.25e-04)
+  READ   fails       4994 requests,     0 wrong (0.00e+00)
+  READ   succeeds    3949 requests,     0 wrong (0.00e+00)
+strict lifetime, 256 runs of up to 2000 requests: median 2000, mean 1917.0, min 11, max 2000, 241 never failed
+  error rate per request along the workloads p = 2.38e-04 (122 of 512000); geometric mean lifetime (1-p)/p = 4195.7
+  README's prediction 1/(kε) = 10000.0  (k = 25.8, ε = 3.87e-06)
+  P(request fails | previous failed) = 0.000 vs p = 0.000
+free lifetime, first 32 runs capped at 300: median 300, mean 300.0 (strict on the same runs: median 300, mean 300.0); free > strict in 0 runs; first difference: none 32

@@ -1,0 +1,18 @@
+ok    build/specimen.host: 560 logits, largest difference 1.083855227790309e-14
+ok    build/specimen.booted: 560 logits, largest difference 1.083855227790309e-14
+ok    build/random.host: 6630 logits, largest difference 8.43769498715119e-15
+ok    build/random.booted: 6630 logits, largest difference 8.43769498715119e-15
+ok    build/fault-0.out: fault: vector 06 #UD error - rip 0000000000100a6a
+ok    build/fault-1.out: fault: vector 00 #DE error - rip 0000000000100a73
+ok    build/fault-2.out: fault: vector 0e #PF error 0000000000000000 rip 0000000000100a85 cr2 0000000040000000
+ok    build/fault-3.out: fault: vector 0d #GP error 0000000000000000 rip 0000000000100a74
+build/runner/loop: 32 requests, 3104 tokens; agrees with the reference on 0; outcomes overrun 32; smallest margin 9.86433 at request 1 token 17; Julia 0.24 s per request
+build/runner/bad: 32 requests, 324 tokens; agrees with the reference on 0; outcomes malformed 32; smallest margin 9.95692 at request 8 token 5; Julia 0.20 s per request
+ok    build/runner/host.host: 256 of 256 transcripts identical (256 written, 10536 tokens expected); memory identical (4096 bytes); output identical
+ok    build/runner/loop.host: 32 of 32 transcripts identical (32 written, 3104 tokens expected); memory identical (4096 bytes); output identical
+ok    build/runner/bad.host: 32 of 32 transcripts identical (32 written, 324 tokens expected); memory identical (4096 bytes); output identical
+ok    build/runner/boot.booted: 64 of 64 transcripts identical (64 written, 2494 tokens expected); memory identical (4096 bytes); output identical
+ok    build/runner/loop.booted: 32 of 32 transcripts identical (32 written, 3104 tokens expected); memory identical (4096 bytes); output identical
+ok    build/runner/bad.booted: 32 of 32 transcripts identical (32 written, 324 tokens expected); memory identical (4096 bytes); output identical
+runner-test total 278.01 s
+done

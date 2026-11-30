@@ -1,0 +1,70 @@
+build/m1/fs-D32-L2-H4-s1.gene: 64 runs of 2000 requests
+  run   1: first divergence at    9; afterwards 100 wrong outcomes of 1991 (5.02 %), 0 faults; bytes differing: max 12, at end 5; first differing byte in files
+  run   2: first divergence at    6; afterwards 380 wrong outcomes of 1994 (19.06 %), 0 faults; bytes differing: max 45, at end 43; first differing byte in files
+  run   3: first divergence at   50; afterwards 275 wrong outcomes of 1950 (14.10 %), 0 faults; bytes differing: max 24, at end 12; first differing byte in files
+  run   4: first divergence at   12; afterwards 321 wrong outcomes of 1988 (16.15 %), 0 faults; bytes differing: max 33, at end 32; first differing byte in files
+  run   5: first divergence at    5; afterwards 576 wrong outcomes of 1995 (28.87 %), 0 faults; bytes differing: max 66, at end 60; first differing byte in files
+  run   6: first divergence at   30; afterwards 432 wrong outcomes of 1970 (21.93 %), 0 faults; bytes differing: max 44, at end 34; first differing byte in offsets
+  run   7: first divergence at   55; afterwards 125 wrong outcomes of 1945 (6.43 %), 0 faults; bytes differing: max 16, at end 16; first differing byte in files
+  run   8: first divergence at   56; afterwards 283 wrong outcomes of 1944 (14.56 %), 0 faults; bytes differing: max 28, at end 15; first differing byte in offsets
+  run   9: first divergence at    4; afterwards 283 wrong outcomes of 1996 (14.18 %), 0 faults; bytes differing: max 51, at end 48; first differing byte in offsets
+  run  10: first divergence at  160; afterwards  46 wrong outcomes of 1840 (2.50 %), 0 faults; bytes differing: max 10, at end 0; first differing byte in offsets
+  run  11: first divergence at    6; afterwards 285 wrong outcomes of 1994 (14.29 %), 0 faults; bytes differing: max 28, at end 17; first differing byte in offsets
+  run  12: first divergence at   29; afterwards 199 wrong outcomes of 1971 (10.10 %), 0 faults; bytes differing: max 36, at end 25; first differing byte in files
+  run  13: first divergence at    1; afterwards 556 wrong outcomes of 1999 (27.81 %), 0 faults; bytes differing: max 72, at end 63; first differing byte in files
+  run  14: first divergence at   10; afterwards 324 wrong outcomes of 1990 (16.28 %), 0 faults; bytes differing: max 47, at end 27; first differing byte in files
+  run  15: first divergence at   25; afterwards 321 wrong outcomes of 1975 (16.25 %), 0 faults; bytes differing: max 30, at end 22; first differing byte in files
+  run  16: first divergence at    4; afterwards 330 wrong outcomes of 1996 (16.53 %), 0 faults; bytes differing: max 40, at end 30; first differing byte in files
+  run  17: first divergence at    1; afterwards 272 wrong outcomes of 1999 (13.61 %), 0 faults; bytes differing: max 33, at end 23; first differing byte in offsets
+  run  18: first divergence at   30; afterwards 211 wrong outcomes of 1970 (10.71 %), 0 faults; bytes differing: max 23, at end 18; first differing byte in offsets
+  run  19: first divergence at    8; afterwards  82 wrong outcomes of 1992 (4.12 %), 0 faults; bytes differing: max 9, at end 6; first differing byte in files
+  run  20: first divergence at   18; afterwards 294 wrong outcomes of 1982 (14.83 %), 0 faults; bytes differing: max 66, at end 63; first differing byte in offsets
+  run  21: first divergence at    2; afterwards 622 wrong outcomes of 1998 (31.13 %), 0 faults; bytes differing: max 53, at end 42; first differing byte in files
+  run  22: first divergence at    4; afterwards  99 wrong outcomes of 1996 (4.96 %), 0 faults; bytes differing: max 11, at end 9; first differing byte in offsets
+  run  23: first divergence at    6; afterwards 304 wrong outcomes of 1994 (15.25 %), 0 faults; bytes differing: max 49, at end 41; first differing byte in files
+  run  24: first divergence at    1; afterwards 380 wrong outcomes of 1999 (19.01 %), 0 faults; bytes differing: max 28, at end 23; first differing byte in files
+  run  25: first divergence at    9; afterwards 263 wrong outcomes of 1991 (13.21 %), 0 faults; bytes differing: max 33, at end 12; first differing byte in files
+  run  26: first divergence at    2; afterwards 530 wrong outcomes of 1998 (26.53 %), 0 faults; bytes differing: max 41, at end 38; first differing byte in files
+  run  27: first divergence at    3; afterwards 247 wrong outcomes of 1997 (12.37 %), 0 faults; bytes differing: max 29, at end 28; first differing byte in files
+  run  28: first divergence at    2; afterwards 180 wrong outcomes of 1998 (9.01 %), 0 faults; bytes differing: max 35, at end 31; first differing byte in files
+  run  29: first divergence at    8; afterwards 236 wrong outcomes of 1992 (11.85 %), 0 faults; bytes differing: max 26, at end 25; first differing byte in offsets
+  run  30: first divergence at    7; afterwards 410 wrong outcomes of 1993 (20.57 %), 0 faults; bytes differing: max 43, at end 35; first differing byte in files
+  run  31: first divergence at    1; afterwards 604 wrong outcomes of 1999 (30.22 %), 0 faults; bytes differing: max 74, at end 60; first differing byte in files
+  run  32: first divergence at   42; afterwards 431 wrong outcomes of 1958 (22.01 %), 0 faults; bytes differing: max 41, at end 31; first differing byte in files
+  run  33: first divergence at   29; afterwards 256 wrong outcomes of 1971 (12.99 %), 0 faults; bytes differing: max 23, at end 16; first differing byte in files
+  run  34: first divergence at    9; afterwards 337 wrong outcomes of 1991 (16.93 %), 0 faults; bytes differing: max 46, at end 41; first differing byte in files
+  run  35: first divergence at   16; afterwards 385 wrong outcomes of 1984 (19.41 %), 0 faults; bytes differing: max 33, at end 22; first differing byte in files
+  run  36: first divergence at    7; afterwards 495 wrong outcomes of 1993 (24.84 %), 0 faults; bytes differing: max 38, at end 21; first differing byte in offsets
+  run  37: first divergence at   73; afterwards 141 wrong outcomes of 1927 (7.32 %), 0 faults; bytes differing: max 15, at end 11; first differing byte in files
+  run  38: first divergence at    8; afterwards 565 wrong outcomes of 1992 (28.36 %), 0 faults; bytes differing: max 62, at end 51; first differing byte in offsets
+  run  39: first divergence at    6; afterwards 466 wrong outcomes of 1994 (23.37 %), 0 faults; bytes differing: max 45, at end 26; first differing byte in files
+  run  40: first divergence at   10; afterwards 477 wrong outcomes of 1990 (23.97 %), 0 faults; bytes differing: max 48, at end 45; first differing byte in files
+  run  41: first divergence at    1; afterwards 428 wrong outcomes of 1999 (21.41 %), 0 faults; bytes differing: max 48, at end 41; first differing byte in files
+  run  42: first divergence at    2; afterwards 345 wrong outcomes of 1998 (17.27 %), 0 faults; bytes differing: max 44, at end 31; first differing byte in files
+  run  43: first divergence at    2; afterwards 438 wrong outcomes of 1998 (21.92 %), 0 faults; bytes differing: max 56, at end 48; first differing byte in files
+  run  44: first divergence at    1; afterwards 360 wrong outcomes of 1999 (18.01 %), 0 faults; bytes differing: max 52, at end 42; first differing byte in files
+  run  45: first divergence at    7; afterwards 533 wrong outcomes of 1993 (26.74 %), 0 faults; bytes differing: max 43, at end 26; first differing byte in files
+  run  46: first divergence at    6; afterwards 279 wrong outcomes of 1994 (13.99 %), 0 faults; bytes differing: max 30, at end 24; first differing byte in offsets
+  run  47: first divergence at   13; afterwards 185 wrong outcomes of 1987 (9.31 %), 0 faults; bytes differing: max 19, at end 7; first differing byte in files
+  run  48: first divergence at   23; afterwards 214 wrong outcomes of 1977 (10.82 %), 0 faults; bytes differing: max 31, at end 16; first differing byte in files
+  run  49: first divergence at    8; afterwards 367 wrong outcomes of 1992 (18.42 %), 0 faults; bytes differing: max 35, at end 32; first differing byte in files
+  run  50: first divergence at   41; afterwards 125 wrong outcomes of 1959 (6.38 %), 0 faults; bytes differing: max 13, at end 11; first differing byte in files
+  run  51: first divergence at    6; afterwards 222 wrong outcomes of 1994 (11.13 %), 0 faults; bytes differing: max 30, at end 29; first differing byte in files
+  run  52: first divergence at    1; afterwards 326 wrong outcomes of 1999 (16.31 %), 0 faults; bytes differing: max 27, at end 14; first differing byte in offsets
+  run  53: first divergence at   20; afterwards 277 wrong outcomes of 1980 (13.99 %), 0 faults; bytes differing: max 30, at end 19; first differing byte in offsets
+  run  54: first divergence at   31; afterwards 303 wrong outcomes of 1969 (15.39 %), 0 faults; bytes differing: max 37, at end 22; first differing byte in files
+  run  55: first divergence at   12; afterwards 649 wrong outcomes of 1988 (32.65 %), 0 faults; bytes differing: max 62, at end 50; first differing byte in offsets
+  run  56: first divergence at   23; afterwards 108 wrong outcomes of 1977 (5.46 %), 0 faults; bytes differing: max 16, at end 14; first differing byte in offsets
+  run  57: first divergence at   14; afterwards 432 wrong outcomes of 1986 (21.75 %), 0 faults; bytes differing: max 40, at end 28; first differing byte in offsets
+  run  58: first divergence at   51; afterwards 320 wrong outcomes of 1949 (16.42 %), 0 faults; bytes differing: max 43, at end 34; first differing byte in files
+  run  59: first divergence at   18; afterwards 120 wrong outcomes of 1982 (6.05 %), 0 faults; bytes differing: max 17, at end 14; first differing byte in offsets
+  run  60: first divergence at   32; afterwards 216 wrong outcomes of 1968 (10.98 %), 0 faults; bytes differing: max 25, at end 16; first differing byte in offsets
+  run  61: first divergence at    6; afterwards 520 wrong outcomes of 1994 (26.08 %), 0 faults; bytes differing: max 65, at end 44; first differing byte in files
+  run  62: first divergence at   18; afterwards 606 wrong outcomes of 1982 (30.58 %), 0 faults; bytes differing: max 49, at end 28; first differing byte in files
+  run  63: first divergence at   10; afterwards  50 wrong outcomes of 1990 (2.51 %), 0 faults; bytes differing: max 11, at end 2; first differing byte in offsets
+  run  64: first divergence at   18; afterwards  63 wrong outcomes of 1982 (3.18 %), 0 faults; bytes differing: max 9, at end 5; first differing byte in files
+64 of 64 runs diverged; after divergence 16.244 % wrong outcomes (20609 of 126872), 0 faults; most bytes differing at once: 74
+bytes that came to differ, by table: Dict("files" => 6994, "offsets" => 4437)
+bytes that agreed again, by table:   Dict("files" => 5849, "offsets" => 3818)
+requests that made them agree again: Dict("OPEN" => 4409, "CLOSE" => 5156, "READ" => 102)
+bytes still differing at the end:    Dict("files" => 1145, "offsets" => 619)

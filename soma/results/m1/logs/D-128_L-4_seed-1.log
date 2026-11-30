@@ -1,0 +1,13 @@
+filesystem agent: D = 128, L = 4, H = 4, 799512 parameters, seed 1, 6000 steps of 256, η = 0.002, data fresh, 16 threads
+step    500  loss 0.025946  tokens 0.986935  requests 0.71191  (388 s)
+step   1000  loss 0.023914  tokens 0.987871  requests 0.73535  (780 s)
+step   1500  loss 0.002641  tokens 0.999102  requests 0.97754  (1163 s)
+step   2000  loss 0.003969  tokens 0.999888  requests 0.99707  (1799 s)
+step   2500  loss 0.001054  tokens 0.999850  requests 0.99609  (2475 s)
+step   3000  loss 0.000060  tokens 0.999925  requests 0.99805  (2934 s)
+step   3500  loss 0.000020  tokens 1.000000  requests 1.00000  (3548 s)
+step   4000  loss 0.000011  tokens 1.000000  requests 1.00000  (4234 s)
+step   4500  loss 0.000001  tokens 1.000000  requests 1.00000  (4825 s)
+step   5000  loss 0.000000  tokens 1.000000  requests 1.00000  (5383 s)
+step   5500  loss 0.000000  tokens 1.000000  requests 1.00000  (5908 s)
+

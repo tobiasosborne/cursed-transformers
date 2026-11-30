@@ -1,0 +1,33 @@
+filesystem agent: D = 128, L = 2, H = 4, 402968 parameters, seed 1, 6000 steps of 256, η = 0.002, 16 threads
+step    500  loss 0.032786  tokens 0.986261  requests 0.70703  (203 s)
+step   1000  loss 0.021110  tokens 0.989368  requests 0.75293  (413 s)
+step   1500  loss 0.012388  tokens 0.995021  requests 0.88672  (605 s)
+step   2000  loss 0.005964  tokens 0.997604  requests 0.93848  (792 s)
+step   2500  loss 0.004683  tokens 0.998690  requests 0.96582  (979 s)
+step   3000  loss 0.000813  tokens 0.999139  requests 0.97754  (1168 s)
+step   3500  loss 0.003409  tokens 0.999064  requests 0.97559  (1338 s)
+step   4000  loss 0.001382  tokens 0.999251  requests 0.98047  (1531 s)
+step   4500  loss 0.000435  tokens 0.999588  requests 0.98926  (1726 s)
+step   5000  loss 0.000875  tokens 0.999513  requests 0.98730  (1923 s)
+step   5500  loss 0.000216  tokens 0.999663  requests 0.99121  (2120 s)
+step   6000  loss 0.000892  tokens 0.999775  requests 0.99414  (2315 s)
+
+teacher-forced, 20000 samples: tokens wrong 88 of 516542 (ε = 1.70e-04); requests wrong 88 (4.40e-03); 25.8 agent tokens per request
+  role        tokens    wrong       rate  first wrong
+  op           97380        0   0.00e+00            0
+  const       197908        0   0.00e+00            0
+  copy        135831        0   0.00e+00            0
+  count         9934        0   0.00e+00            0
+  carry          142        0   0.00e+00            0
+  decide       75347       88   1.17e-03           88
+  CLOSE  fails        616 requests,     0 wrong (0.00e+00)
+  CLOSE  succeeds    2399 requests,     0 wrong (0.00e+00)
+  OPEN   fails       3601 requests,    39 wrong (1.08e-02)
+  OPEN   succeeds    4441 requests,    48 wrong (1.08e-02)
+  READ   fails       4994 requests,     0 wrong (0.00e+00)
+  READ   succeeds    3949 requests,     1 wrong (2.53e-04)
+strict lifetime, 256 runs of up to 2000 requests: median 298, mean 635.5, min 0, max 2000, 36 never failed
+  error rate per request along the workloads p = 7.62e-03 (3904 of 512000); geometric mean lifetime (1-p)/p = 130.1
+  README's prediction 1/(kε) = 227.3  (k = 25.8, ε = 1.70e-04)
+  P(request fails | previous failed) = 0.043 vs p = 0.008
+free lifetime, first 32 runs capped at 300: median 300, mean 224.0 (strict on the same runs: median 300, mean 211.0); free > strict in 3 runs; first difference: none 21, reply 7, memory 4

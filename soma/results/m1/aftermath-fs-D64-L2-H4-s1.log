@@ -1,0 +1,62 @@
+build/m1/fs-D64-L2-H4-s1.gene: 64 runs of 2000 requests
+  run   1: first divergence at  260; afterwards   1 wrong outcomes of 1740 (0.06 %), 0 faults; bytes differing: max 2, at end 0; first differing byte in offsets
+  run   2: first divergence at  205; afterwards  31 wrong outcomes of 1795 (1.73 %), 0 faults; bytes differing: max 4, at end 4; first differing byte in files
+  run   3: first divergence at  647; afterwards   1 wrong outcomes of 1353 (0.07 %), 0 faults; bytes differing: max 2, at end 0; first differing byte in offsets
+  run   4: first divergence at 1266; afterwards  10 wrong outcomes of  734 (1.36 %), 0 faults; bytes differing: max 5, at end 5; first differing byte in offsets
+  run   5: first divergence at   38; afterwards  19 wrong outcomes of 1962 (0.97 %), 0 faults; bytes differing: max 5, at end 0; first differing byte in offsets
+  run   6: first divergence at  296; afterwards  24 wrong outcomes of 1704 (1.41 %), 0 faults; bytes differing: max 7, at end 1; first differing byte in files
+  run   7: first divergence at 1361; afterwards  20 wrong outcomes of  639 (3.13 %), 0 faults; bytes differing: max 6, at end 5; first differing byte in offsets
+  run   8: first divergence at  343; afterwards  51 wrong outcomes of 1657 (3.08 %), 0 faults; bytes differing: max 10, at end 2; first differing byte in offsets
+  run   9: first divergence at  613; afterwards  24 wrong outcomes of 1387 (1.73 %), 0 faults; bytes differing: max 3, at end 2; first differing byte in offsets
+  run  10: first divergence at  251; afterwards  12 wrong outcomes of 1749 (0.69 %), 0 faults; bytes differing: max 4, at end 0; first differing byte in files
+  run  11: first divergence at    6; afterwards  13 wrong outcomes of 1994 (0.65 %), 0 faults; bytes differing: max 3, at end 0; first differing byte in offsets
+  run  12: first divergence at 1060; afterwards  14 wrong outcomes of  940 (1.49 %), 0 faults; bytes differing: max 4, at end 2; first differing byte in files
+  run  13: first divergence at  701; afterwards   3 wrong outcomes of 1299 (0.23 %), 0 faults; bytes differing: max 2, at end 0; first differing byte in offsets
+  run  14: first divergence at 1369; afterwards   5 wrong outcomes of  631 (0.79 %), 0 faults; bytes differing: max 2, at end 1; first differing byte in files
+  run  15: first divergence at   61; afterwards  47 wrong outcomes of 1939 (2.42 %), 0 faults; bytes differing: max 6, at end 3; first differing byte in offsets
+  run  16: first divergence at  229; afterwards  53 wrong outcomes of 1771 (2.99 %), 0 faults; bytes differing: max 11, at end 8; first differing byte in files
+  run  17: first divergence at  382; afterwards  10 wrong outcomes of 1618 (0.62 %), 0 faults; bytes differing: max 4, at end 2; first differing byte in offsets
+  run  19: first divergence at 1696; afterwards   1 wrong outcomes of  304 (0.33 %), 0 faults; bytes differing: max 3, at end 3; first differing byte in files
+  run  20: first divergence at  228; afterwards   6 wrong outcomes of 1772 (0.34 %), 0 faults; bytes differing: max 4, at end 1; first differing byte in files
+  run  21: first divergence at  793; afterwards   1 wrong outcomes of 1207 (0.08 %), 0 faults; bytes differing: max 2, at end 0; first differing byte in files
+  run  22: first divergence at  606; afterwards  15 wrong outcomes of 1394 (1.08 %), 0 faults; bytes differing: max 6, at end 0; first differing byte in files
+  run  23: first divergence at   47; afterwards  48 wrong outcomes of 1953 (2.46 %), 0 faults; bytes differing: max 7, at end 4; first differing byte in files
+  run  24: first divergence at  414; afterwards  39 wrong outcomes of 1586 (2.46 %), 0 faults; bytes differing: max 7, at end 2; first differing byte in files
+  run  25: first divergence at  145; afterwards  10 wrong outcomes of 1855 (0.54 %), 0 faults; bytes differing: max 3, at end 0; first differing byte in files
+  run  26: first divergence at  355; afterwards  11 wrong outcomes of 1645 (0.67 %), 0 faults; bytes differing: max 4, at end 1; first differing byte in offsets
+  run  27: first divergence at  204; afterwards  31 wrong outcomes of 1796 (1.73 %), 0 faults; bytes differing: max 6, at end 6; first differing byte in files
+  run  29: first divergence at    5; afterwards  17 wrong outcomes of 1995 (0.85 %), 0 faults; bytes differing: max 4, at end 0; first differing byte in files
+  run  30: first divergence at  557; afterwards  41 wrong outcomes of 1443 (2.84 %), 0 faults; bytes differing: max 11, at end 6; first differing byte in files
+  run  31: first divergence at 1437; afterwards  18 wrong outcomes of  563 (3.20 %), 0 faults; bytes differing: max 6, at end 2; first differing byte in files
+  run  32: first divergence at  984; afterwards   7 wrong outcomes of 1016 (0.69 %), 0 faults; bytes differing: max 3, at end 0; first differing byte in files
+  run  33: first divergence at 1389; afterwards  11 wrong outcomes of  611 (1.80 %), 0 faults; bytes differing: max 1, at end 1; first differing byte in files
+  run  34: first divergence at  636; afterwards  10 wrong outcomes of 1364 (0.73 %), 0 faults; bytes differing: max 7, at end 0; first differing byte in files
+  run  35: first divergence at  517; afterwards  51 wrong outcomes of 1483 (3.44 %), 0 faults; bytes differing: max 7, at end 5; first differing byte in offsets
+  run  36: first divergence at    7; afterwards  27 wrong outcomes of 1993 (1.35 %), 0 faults; bytes differing: max 4, at end 0; first differing byte in offsets
+  run  37: first divergence at  158; afterwards  25 wrong outcomes of 1842 (1.36 %), 0 faults; bytes differing: max 6, at end 3; first differing byte in offsets
+  run  38: first divergence at  772; afterwards  16 wrong outcomes of 1228 (1.30 %), 0 faults; bytes differing: max 5, at end 0; first differing byte in offsets
+  run  40: first divergence at   15; afterwards  27 wrong outcomes of 1985 (1.36 %), 0 faults; bytes differing: max 7, at end 1; first differing byte in offsets
+  run  41: first divergence at   19; afterwards  30 wrong outcomes of 1981 (1.51 %), 0 faults; bytes differing: max 7, at end 1; first differing byte in files
+  run  42: first divergence at  261; afterwards  50 wrong outcomes of 1739 (2.88 %), 0 faults; bytes differing: max 11, at end 4; first differing byte in files
+  run  43: first divergence at   36; afterwards 228 wrong outcomes of 1964 (11.61 %), 0 faults; bytes differing: max 37, at end 33; first differing byte in files
+  run  46: first divergence at  147; afterwards  12 wrong outcomes of 1853 (0.65 %), 0 faults; bytes differing: max 2, at end 0; first differing byte in offsets
+  run  47: first divergence at  441; afterwards   1 wrong outcomes of 1559 (0.06 %), 0 faults; bytes differing: max 2, at end 0; first differing byte in files
+  run  48: first divergence at 1345; afterwards   3 wrong outcomes of  655 (0.46 %), 0 faults; bytes differing: max 3, at end 0; first differing byte in offsets
+  run  49: first divergence at  118; afterwards  23 wrong outcomes of 1882 (1.22 %), 0 faults; bytes differing: max 6, at end 3; first differing byte in offsets
+  run  51: first divergence at 1066; afterwards   5 wrong outcomes of  934 (0.54 %), 0 faults; bytes differing: max 2, at end 2; first differing byte in files
+  run  52: first divergence at  408; afterwards   7 wrong outcomes of 1592 (0.44 %), 0 faults; bytes differing: max 3, at end 0; first differing byte in files
+  run  53: first divergence at   55; afterwards   7 wrong outcomes of 1945 (0.36 %), 0 faults; bytes differing: max 2, at end 0; first differing byte in offsets
+  run  55: first divergence at   44; afterwards  14 wrong outcomes of 1956 (0.72 %), 0 faults; bytes differing: max 6, at end 0; first differing byte in files
+  run  56: first divergence at  409; afterwards  29 wrong outcomes of 1591 (1.82 %), 0 faults; bytes differing: max 10, at end 3; first differing byte in offsets
+  run  57: first divergence at  537; afterwards  17 wrong outcomes of 1463 (1.16 %), 0 faults; bytes differing: max 3, at end 0; first differing byte in files
+  run  58: first divergence at  240; afterwards  57 wrong outcomes of 1760 (3.24 %), 0 faults; bytes differing: max 9, at end 1; first differing byte in offsets
+  run  59: first divergence at 1089; afterwards   8 wrong outcomes of  911 (0.88 %), 0 faults; bytes differing: max 4, at end 0; first differing byte in offsets
+  run  60: first divergence at   25; afterwards 381 wrong outcomes of 1975 (19.29 %), 0 faults; bytes differing: max 38, at end 36; first differing byte in files
+  run  61: first divergence at  233; afterwards  26 wrong outcomes of 1767 (1.47 %), 0 faults; bytes differing: max 7, at end 2; first differing byte in files
+  run  62: first divergence at   26; afterwards  62 wrong outcomes of 1974 (3.14 %), 0 faults; bytes differing: max 7, at end 2; first differing byte in offsets
+  run  64: first divergence at  271; afterwards  29 wrong outcomes of 1729 (1.68 %), 0 faults; bytes differing: max 7, at end 1; first differing byte in offsets
+56 of 64 runs diverged; after divergence 2.042 % wrong outcomes (1739 of 85177), 0 faults; most bytes differing at once: 38
+bytes that came to differ, by table: Dict("files" => 541, "offsets" => 378)
+bytes that agreed again, by table:   Dict("files" => 435, "offsets" => 326)
+requests that made them agree again: Dict("OPEN" => 409, "CLOSE" => 351, "READ" => 1)
+bytes still differing at the end:    Dict("files" => 106, "offsets" => 52)

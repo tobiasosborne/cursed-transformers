@@ -85,3 +85,11 @@ Those weights do not load any more and are not in the repository.
   is not live across a call to `n`, `a` or `f`.
 - The work began in the PicoGPT.jl checkout, in an untracked `tribble/` directory on the
   local branch `explore/tribbles`. This repository is now the home; that copy is stale.
+
+## soma
+
+`soma/` is a second experiment, added on 2026-11-30 from a separate working copy
+(`~/Projects/soma` on the machine Spiral, which also holds the other trained genes under
+`build/m1/`). Its state, results and next steps are in [soma/README.md](soma/README.md).
+Nothing in this file applies to it, except that it also takes its model and training code
+from PicoGPT.jl (a snapshot in `soma/train/picogpt`).

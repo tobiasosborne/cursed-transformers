@@ -1,0 +1,14 @@
+build/filesystem-D64-L3-H4-s1.gene: 64 runs of 2000 requests
+  run  17: first divergence at  623; afterwards   3 wrong outcomes of 1377 (0.22 %), 0 faults; bytes differing: max 2, at end 0; first differing byte in files
+  run  22: first divergence at  230; afterwards   0 wrong outcomes of 1770 (0.00 %), 0 faults; bytes differing: max 1, at end 0; first differing byte in files
+  run  28: first divergence at  591; afterwards  12 wrong outcomes of 1409 (0.85 %), 0 faults; bytes differing: max 2, at end 2; first differing byte in files
+  run  40: first divergence at 1602; afterwards   4 wrong outcomes of  398 (1.01 %), 0 faults; bytes differing: max 2, at end 0; first differing byte in files
+  run  41: first divergence at  975; afterwards   1 wrong outcomes of 1025 (0.10 %), 0 faults; bytes differing: max 2, at end 0; first differing byte in files
+  run  45: first divergence at 1047; afterwards   1 wrong outcomes of  953 (0.10 %), 0 faults; bytes differing: max 2, at end 0; first differing byte in files
+  run  54: first divergence at 1022; afterwards   5 wrong outcomes of  978 (0.51 %), 0 faults; bytes differing: max 3, at end 1; first differing byte in files
+  run  59: first divergence at  137; afterwards  22 wrong outcomes of 1863 (1.18 %), 0 faults; bytes differing: max 6, at end 2; first differing byte in files
+8 of 64 runs diverged; after divergence 0.491 % wrong outcomes (48 of 9773), 0 faults; most bytes differing at once: 6
+bytes that came to differ, by table: Dict("files" => 15, "offsets" => 12)
+bytes that agreed again, by table:   Dict("files" => 12, "offsets" => 10)
+requests that made them agree again: Dict("OPEN" => 10, "CLOSE" => 12)
+bytes still differing at the end:    Dict("files" => 3, "offsets" => 2)
