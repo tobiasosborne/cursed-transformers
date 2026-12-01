@@ -125,6 +125,21 @@ function remember!(memory, request, choice)
     memory
 end
 
+"The first p after c, cyclically (c itself last), with `ok(p)`; nothing if there is none.
+The rule of the scheduler's and the cache manager's references."
+next_after(c, ok) = (for k in 1:8
+                         p = (c + k) % 8
+                         ok(p) && return p
+                     end; nothing)
+
+"""
+    masked_argmax(z, allowed)
+
+The token among `allowed` with the highest score in z; on a tie, the smaller token. How a
+decision model chooses, in the system and when it is measured.
+"""
+masked_argmax(z, allowed) = argmax(t -> (z[t], -t), allowed)
+
 "The answer a sender gets: the two digits of a reply, or FAIL (also for a fault)."
 answer(outcome) = outcome isa Integer ? hex(outcome, 2) : [FAIL]
 
@@ -295,7 +310,7 @@ end
 
 function store!(s::Scribe, a, v, roles = (:const, :copy, :copy), values = (:copy, :copy))
     emit!(s, :op => STORE, roled(roles, a)..., roled(values, v)...)
-    s.memory[own(s, a)] = v
+    s.memory[own(s, a)] = v & 0xff
     s.stored === nothing || s.stored(SPACE[s.name], a)
     v
 end

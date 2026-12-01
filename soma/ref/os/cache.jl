@@ -16,7 +16,7 @@
 #
 # The longest transcript is EVICT, nine digits and a frame: 11 tokens. Trained with
 #     julia --startup-file=no -t 4 train/agent.jl agent=cache D=32 L=2 H=4 steps=2000 batch=128
-# Tested in test/os-small.jl. `next_after` is in scheduler.jl.
+# Tested in test/os-small.jl. `next_after` is in core.jl.
 
 const CACHE_LIMIT = 11                           # EVICT h e0…e7 frame
 

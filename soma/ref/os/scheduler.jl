@@ -19,12 +19,6 @@
 const SCHEDULER_LIMIT = 12                       # PICK c s0…s7 pid slice
 const SLICE = 4                                  # instructions a process runs per pick
 
-"The first p after c, cyclically (c itself last), with `ok(p)`; nothing if there is none."
-next_after(c, ok) = (for k in 1:8
-                         p = (c + k) % 8
-                         ok(p) && return p
-                     end; nothing)
-
 "The reference: the first ready pid after the last pick, and the constant slice."
 function serve_scheduler(s::Scribe)
     d = digit.(s.tokens[2:10])

@@ -84,7 +84,7 @@ end
 
 function store!(s::Scribe, a, v, roles = (:const, :copy, :copy), values = (:copy, :copy))
     emit!(s, :op => STORE, roled(roles, a)..., roled(values, v)...)
-    s.memory[a + 1] = v
+    s.memory[a + 1] = v & 0xff                     # two digits, as the machine stores them
 end
 
 reply!(s::Scribe, v, roles = (:copy, :copy)) = (emit!(s, :op => REPLY, roled(roles, v)...); Int(v))

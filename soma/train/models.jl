@@ -13,8 +13,7 @@ procedure_model(θ, config) = tokens -> argmax(next_logits(θ, config, tokens))
 function decision_model(θ, config)
     function decide(tokens, allowed)
         logits = next_logits(θ, config, tokens)
-        # Match a masked argmax over the vocabulary, with the smaller token first on ties.
-        argmax(token -> (logits[token], -token), allowed)
+        OS.masked_argmax(logits, allowed)         # the smaller token first on ties
     end
 end
 

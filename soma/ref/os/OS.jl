@@ -34,6 +34,6 @@ export COPY, SEND, TRAP, PICK, SPAWN, EXIT, EXEC, FAULT, BACK, FREE, FRAME, EVIC
        VOCABULARY, WORDS, PAGE, SPACE, SPACES, SERVICES, MAY_SEND, MAY_COPY, TRAP_SERVICES,
        machine_memory, at, present, legal, remember!, answer, run!, choose, Scribe, branch!,
        emit!, load!, store!, copy!, send!, reply!, fail!, transcript, Agent, AGENTS, register!,
-       reference!, batch, spell, digit
+       reference!, batch, spell, digit, next_after, masked_argmax
 
 end

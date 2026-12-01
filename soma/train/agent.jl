@@ -11,7 +11,8 @@
 #
 # Training stops after `steps`, or after `minutes` of wall time, whichever comes first
 # (today's budget is about five minutes on four threads). Every `every` steps: the fraction
-# of tokens and of requests right on 512 held-out samples, and the gene so far.
+# of tokens and of requests right on 512 held-out samples (greedy over the whole vocabulary,
+# not masked, even for a decision), and the gene so far.
 #
 # At the end, on n fresh samples, teacher-forced (the reference's past, the model's greedy
 # guess of each next token): tokens wrong by role, and requests not served exactly. Writes
@@ -104,7 +105,7 @@ function predict(θ, c, trs, decision)
                         request = tr.tokens[1:first_written-1]
                         for (i, allowed) in enumerate(OS.legal(request))
                             t = first_written - 1 + i - 1
-                            g[t] = allowed[argmax([Z[a, (b - 1) * n + t] for a in allowed])]
+                            g[t] = OS.masked_argmax(view(Z, :, (b - 1) * n + t), allowed)
                         end
                     end
                 end
@@ -194,7 +195,7 @@ if abspath(PROGRAM_FILE) == @__FILE__
             guess = reshape(map(argmax, eachcol(Z)), size(x))
             ok = (guess .== y) .& m
             served = vec(sum(ok; dims = 1)) .== vec(sum(m; dims = 1))
-            @printf("step %5d  loss %.5f  tokens %.5f  requests %.4f  (%.0f s)\n",
+            @printf("step %5d  loss %.5f  tokens %.5f  requests %.4f  (unmasked; %.0f s)\n",
                     t, ℓ, count(ok) / count(m), mean(served), time() - started)
             flush(stdout)
             write_gene(stem * ".gene", Float64.(θ), c)
