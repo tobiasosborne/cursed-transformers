@@ -30,10 +30,12 @@ run: build/soma.bin
 
 genes: build/genes
 build/genes: train/specimen.jl train/gene.jl
+	@mkdir -p build
 	$(JULIA) -t auto train/specimen.jl
 	@touch $@
 
 build/soma.bin: $(FIXED) src/speak.asm build/genes
+	@mkdir -p build
 	nasm -f bin -DMAIN='"src/speak.asm"' -DGENE='"build/specimen.gene"' \
 	    -DABC='"build/specimen.abc"' -o $@ src/boot.asm
 
@@ -113,6 +115,7 @@ serve: build/runner/boot.bin
 # The interrupt table: four deliberate faults (test/fault.asm), each must be reported.
 FAULTS = 0 1 2 3
 build/fault-%.bin: test/fault.asm $(FIXED)
+	@mkdir -p build
 	nasm -f bin -DMAIN='"test/fault.asm"' -DFAULT=$* -o $@ src/boot.asm
 
 fault-test: $(FAULTS:%=build/fault-%.bin)
@@ -124,5 +127,8 @@ fault-test: $(FAULTS:%=build/fault-%.bin)
 
 clean:
 	rm -rf build
+
+# The operating system of many agents (ref/os/): its targets live in os.mk.
+-include os.mk
 
 .PHONY: run genes test runner-test serve fault-test clean

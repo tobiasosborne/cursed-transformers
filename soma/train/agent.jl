@@ -166,7 +166,7 @@ if abspath(PROGRAM_FILE) == @__FILE__
     const STEPS, SEED, B = setting("steps", 1000), setting("seed", 1), setting("batch", 128)
     const EVERY, MINUTES, N = setting("every", 250), setting("minutes", 5.0), setting("n", 2000)
     const TAG = (t = word("tag", ""); isempty(t) ? "" : "-" * t)
-    const hyper = (η = setting("lr", 3e-3), ηmin = 1e-4, warmup = 50, β1 = 0.9, β2 = 0.95, ε = 1e-8, λ = 0.01, clip = 1.0)
+    const hyper = (η = setting("lr", 3e-3), ηmin = 1e-4, warmup = min(50, setting("steps", 1000) ÷ 10), β1 = 0.9, β2 = 0.95, ε = 1e-8, λ = 0.01, clip = 1.0)
 
     agent = AGENTS[NAME]
     c = Config(V = VOCABULARY, D = D, H = H, L = L, T = agent.limit - 1, F = 4D)
