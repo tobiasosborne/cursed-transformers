@@ -1,0 +1,13 @@
+[slot 2 acquired by frame at 09:53:12]
+frame agent: D = 16, L = 1, H = 4, T = 9, 4566 parameters, seed 1, 600 steps of 64, η = 0.003, 4 threads, at most 5.0 minutes
+step   100  loss 1.45561  tokens 0.48828  requests 0.4883  (99 s)
+step   200  loss 0.56084  tokens 0.83398  requests 0.8340  (101 s)
+step   300  loss 0.12169  tokens 0.97461  requests 0.9746  (103 s)
+step   400  loss 0.06146  tokens 1.00000  requests 1.0000  (104 s)
+step   500  loss 0.01411  tokens 1.00000  requests 1.0000  (106 s)
+step   600  loss 0.00735  tokens 1.00000  requests 1.0000  (107 s)
+
+teacher-forced, 2000 fresh samples of frame: tokens wrong 0 of 2000 (0.00e+00); requests wrong 0 of 2000 (0.00e+00); 1.0 agent tokens per request
+  role        tokens    wrong       rate  first wrong
+  decide        2000        0   0.00e+00            0
+  FRAME succeeds     2000 requests,     0 wrong (0.00e+00)
