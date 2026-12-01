@@ -5,7 +5,7 @@ Small experiments in which transformers do things they were probably not meant t
 | Experiment | What it is |
 |---|---|
 | [tribbles](tribbles/) | The smallest coding agent that can make a copy of itself. A 2.2 kB awk program and 35 kB of whole numbers that, asked to, type out their own program from memory and copy their weights. Runs in any awk. |
-| [soma](soma/) | An operating system in which every component is a transformer, on bare metal, in x86-64 assembly. So far: nine small transformers (dispatcher, scheduler, process manager, memory manager, cache manager, filesystem, driver, loader) run five user processes per workload, and served all 20,771 requests of 101 short workloads exactly as ordinary reference code does. The same system boots in QEMU with no operating system under it. The workloads are small and easy; reliability is not shown yet. |
+| [soma](soma/) | An operating system in which every component is a transformer, on bare metal, in x86-64 assembly. So far: nine small transformers (dispatcher, scheduler, process manager, memory manager and its frame chooser, cache manager, filesystem, driver, loader) run five user processes per workload, and served all 20,771 requests of 101 short workloads exactly as ordinary reference code does. The same system boots in QEMU with no operating system under it. The workloads are small and easy; reliability is not shown yet. |
 
 The model and training code come from
 [PicoGPT.jl](https://github.com/tobiasosborne/PicoGPT.jl), a transformer written from
