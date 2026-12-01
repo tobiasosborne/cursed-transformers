@@ -1,0 +1,470 @@
+# julia --startup-file=no -t 4 test/smoke.jl variants=100   (1 December 2026, final genes)
+Seed 0 (canonical workload)
+  Reference finished after 115/256 steps, 185 requests, 15 timer traps, 2.59 s
+  Model finished after 115/256 steps, 185 requests, 15 timer traps, 13.62 s
+  process results agree 5/5
+  pid 0  reference output "" exit 00 state 02  model output "" exit 00 state 02  agree
+  pid 1  reference output "soma\n" exit 00 state 02  model output "soma\n" exit 00 state 02  agree
+  pid 2  reference output "B" exit 42 state 02  model output "B" exit 42 state 02  agree
+  pid 3  reference output "" exit 00 state 02  model output "" exit 00 state 02  agree
+  pid 4  reference output "Hi\n" exit 00 state 02  model output "Hi\n" exit 00 state 02  agree
+Seed 1
+  Reference finished after 88/256 steps, 150 requests, 8 timer traps, 0.00 s
+  Model finished after 88/256 steps, 150 requests, 8 timer traps, 1.49 s
+  process results agree 5/5
+Seed 2
+  Reference finished after 107/256 steps, 168 requests, 11 timer traps, 0.00 s
+  Model finished after 107/256 steps, 168 requests, 11 timer traps, 3.47 s
+  process results agree 5/5
+Seed 3
+  Reference finished after 95/256 steps, 164 requests, 13 timer traps, 0.02 s
+  Model finished after 95/256 steps, 164 requests, 13 timer traps, 14.23 s
+  process results agree 5/5
+Seed 4
+  Reference finished after 130/256 steps, 199 requests, 17 timer traps, 0.00 s
+  Model finished after 130/256 steps, 199 requests, 17 timer traps, 15.14 s
+  process results agree 5/5
+Seed 5
+  Reference finished after 148/256 steps, 213 requests, 21 timer traps, 0.00 s
+  Model finished after 148/256 steps, 213 requests, 21 timer traps, 3.99 s
+  process results agree 5/5
+Seed 6
+  Reference finished after 161/256 steps, 235 requests, 27 timer traps, 0.00 s
+  Model finished after 161/256 steps, 235 requests, 27 timer traps, 1.42 s
+  process results agree 5/5
+Seed 7
+  Reference finished after 182/256 steps, 250 requests, 28 timer traps, 0.00 s
+  Model finished after 182/256 steps, 250 requests, 28 timer traps, 1.18 s
+  process results agree 5/5
+Seed 8
+  Reference finished after 196/256 steps, 270 requests, 32 timer traps, 0.00 s
+  Model finished after 196/256 steps, 270 requests, 32 timer traps, 1.36 s
+  process results agree 5/5
+Seed 9
+  Reference finished after 67/256 steps, 136 requests, 8 timer traps, 0.00 s
+  Model finished after 67/256 steps, 136 requests, 8 timer traps, 1.14 s
+  process results agree 5/5
+Seed 10
+  Reference finished after 86/256 steps, 153 requests, 11 timer traps, 0.00 s
+  Model finished after 86/256 steps, 153 requests, 11 timer traps, 1.51 s
+  process results agree 5/5
+Seed 11
+  Reference finished after 117/256 steps, 183 requests, 13 timer traps, 0.00 s
+  Model finished after 117/256 steps, 183 requests, 13 timer traps, 1.20 s
+  process results agree 5/5
+Seed 12
+  Reference finished after 144/256 steps, 204 requests, 17 timer traps, 0.00 s
+  Model finished after 144/256 steps, 204 requests, 17 timer traps, 3.72 s
+  process results agree 5/5
+Seed 13
+  Reference finished after 133/256 steps, 204 requests, 21 timer traps, 0.00 s
+  Model finished after 133/256 steps, 204 requests, 21 timer traps, 1.30 s
+  process results agree 5/5
+Seed 14
+  Reference finished after 186/256 steps, 254 requests, 27 timer traps, 0.00 s
+  Model finished after 186/256 steps, 254 requests, 27 timer traps, 1.79 s
+  process results agree 5/5
+Seed 15
+  Reference finished after 170/256 steps, 242 requests, 28 timer traps, 0.00 s
+  Model finished after 170/256 steps, 242 requests, 28 timer traps, 2.79 s
+  process results agree 5/5
+Seed 16
+  Reference finished after 195/256 steps, 265 requests, 32 timer traps, 0.01 s
+  Model finished after 195/256 steps, 265 requests, 32 timer traps, 3.45 s
+  process results agree 5/5
+Seed 17
+  Reference finished after 79/256 steps, 145 requests, 8 timer traps, 0.00 s
+  Model finished after 79/256 steps, 145 requests, 8 timer traps, 1.70 s
+  process results agree 5/5
+Seed 18
+  Reference finished after 89/256 steps, 156 requests, 11 timer traps, 0.00 s
+  Model finished after 89/256 steps, 156 requests, 11 timer traps, 2.32 s
+  process results agree 5/5
+Seed 19
+  Reference finished after 120/256 steps, 185 requests, 13 timer traps, 0.00 s
+  Model finished after 120/256 steps, 185 requests, 13 timer traps, 8.65 s
+  process results agree 5/5
+Seed 20
+  Reference finished after 135/256 steps, 198 requests, 17 timer traps, 0.00 s
+  Model finished after 135/256 steps, 198 requests, 17 timer traps, 10.81 s
+  process results agree 5/5
+Seed 21
+  Reference finished after 145/256 steps, 211 requests, 21 timer traps, 0.00 s
+  Model finished after 145/256 steps, 211 requests, 21 timer traps, 4.16 s
+  process results agree 5/5
+Seed 22
+  Reference finished after 185/256 steps, 249 requests, 27 timer traps, 0.00 s
+  Model finished after 185/256 steps, 249 requests, 27 timer traps, 9.87 s
+  process results agree 5/5
+Seed 23
+  Reference finished after 171/256 steps, 247 requests, 28 timer traps, 0.01 s
+  Model finished after 171/256 steps, 247 requests, 28 timer traps, 20.56 s
+  process results agree 5/5
+Seed 24
+  Reference finished after 202/256 steps, 274 requests, 32 timer traps, 0.00 s
+  Model finished after 202/256 steps, 274 requests, 32 timer traps, 9.40 s
+  process results agree 5/5
+Seed 25
+  Reference finished after 82/256 steps, 145 requests, 8 timer traps, 0.00 s
+  Model finished after 82/256 steps, 145 requests, 8 timer traps, 5.77 s
+  process results agree 5/5
+Seed 26
+  Reference finished after 101/256 steps, 163 requests, 11 timer traps, 0.00 s
+  Model finished after 101/256 steps, 163 requests, 11 timer traps, 3.79 s
+  process results agree 5/5
+Seed 27
+  Reference finished after 95/256 steps, 164 requests, 13 timer traps, 0.00 s
+  Model finished after 95/256 steps, 164 requests, 13 timer traps, 3.15 s
+  process results agree 5/5
+Seed 28
+  Reference finished after 135/256 steps, 197 requests, 17 timer traps, 0.00 s
+  Model finished after 135/256 steps, 197 requests, 17 timer traps, 3.81 s
+  process results agree 5/5
+Seed 29
+  Reference finished after 136/256 steps, 206 requests, 21 timer traps, 0.00 s
+  Model finished after 136/256 steps, 206 requests, 21 timer traps, 2.74 s
+  process results agree 5/5
+Seed 30
+  Reference finished after 174/256 steps, 247 requests, 27 timer traps, 0.00 s
+  Model finished after 174/256 steps, 247 requests, 27 timer traps, 3.82 s
+  process results agree 5/5
+Seed 31
+  Reference finished after 183/256 steps, 255 requests, 28 timer traps, 0.00 s
+  Model finished after 183/256 steps, 255 requests, 28 timer traps, 2.91 s
+  process results agree 5/5
+Seed 32
+  Reference finished after 216/256 steps, 279 requests, 32 timer traps, 0.00 s
+  Model finished after 216/256 steps, 279 requests, 32 timer traps, 2.64 s
+  process results agree 5/5
+Seed 33
+  Reference finished after 100/256 steps, 159 requests, 8 timer traps, 0.00 s
+  Model finished after 100/256 steps, 159 requests, 8 timer traps, 2.46 s
+  process results agree 5/5
+Seed 34
+  Reference finished after 105/256 steps, 171 requests, 11 timer traps, 0.00 s
+  Model finished after 105/256 steps, 171 requests, 11 timer traps, 1.28 s
+  process results agree 5/5
+Seed 35
+  Reference finished after 117/256 steps, 182 requests, 13 timer traps, 0.00 s
+  Model finished after 117/256 steps, 182 requests, 13 timer traps, 1.56 s
+  process results agree 5/5
+Seed 36
+  Reference finished after 127/256 steps, 196 requests, 17 timer traps, 0.00 s
+  Model finished after 127/256 steps, 196 requests, 17 timer traps, 2.18 s
+  process results agree 5/5
+Seed 37
+  Reference finished after 163/256 steps, 223 requests, 21 timer traps, 0.00 s
+  Model finished after 163/256 steps, 223 requests, 21 timer traps, 1.60 s
+  process results agree 5/5
+Seed 38
+  Reference finished after 169/256 steps, 247 requests, 27 timer traps, 0.00 s
+  Model finished after 169/256 steps, 247 requests, 27 timer traps, 2.85 s
+  process results agree 5/5
+Seed 39
+  Reference finished after 192/256 steps, 261 requests, 28 timer traps, 0.00 s
+  Model finished after 192/256 steps, 261 requests, 28 timer traps, 2.42 s
+  process results agree 5/5
+Seed 40
+  Reference finished after 211/256 steps, 281 requests, 32 timer traps, 0.00 s
+  Model finished after 211/256 steps, 281 requests, 32 timer traps, 2.55 s
+  process results agree 5/5
+Seed 41
+  Reference finished after 79/256 steps, 144 requests, 8 timer traps, 0.00 s
+  Model finished after 79/256 steps, 144 requests, 8 timer traps, 0.58 s
+  process results agree 5/5
+Seed 42
+  Reference finished after 104/256 steps, 165 requests, 11 timer traps, 0.00 s
+  Model finished after 104/256 steps, 165 requests, 11 timer traps, 1.04 s
+  process results agree 5/5
+Seed 43
+  Reference finished after 107/256 steps, 171 requests, 13 timer traps, 0.00 s
+  Model finished after 107/256 steps, 171 requests, 13 timer traps, 0.95 s
+  process results agree 5/5
+Seed 44
+  Reference finished after 135/256 steps, 197 requests, 17 timer traps, 0.00 s
+  Model finished after 135/256 steps, 197 requests, 17 timer traps, 1.47 s
+  process results agree 5/5
+Seed 45
+  Reference finished after 131/256 steps, 207 requests, 21 timer traps, 0.00 s
+  Model finished after 131/256 steps, 207 requests, 21 timer traps, 1.14 s
+  process results agree 5/5
+Seed 46
+  Reference finished after 165/256 steps, 241 requests, 27 timer traps, 0.00 s
+  Model finished after 165/256 steps, 241 requests, 27 timer traps, 2.10 s
+  process results agree 5/5
+Seed 47
+  Reference finished after 167/256 steps, 239 requests, 28 timer traps, 0.00 s
+  Model finished after 167/256 steps, 239 requests, 28 timer traps, 2.01 s
+  process results agree 5/5
+Seed 48
+  Reference finished after 208/256 steps, 278 requests, 32 timer traps, 0.00 s
+  Model finished after 208/256 steps, 278 requests, 32 timer traps, 1.79 s
+  process results agree 5/5
+Seed 49
+  Reference finished after 82/256 steps, 145 requests, 8 timer traps, 0.00 s
+  Model finished after 82/256 steps, 145 requests, 8 timer traps, 0.87 s
+  process results agree 5/5
+Seed 50
+  Reference finished after 80/256 steps, 150 requests, 11 timer traps, 0.00 s
+  Model finished after 80/256 steps, 150 requests, 11 timer traps, 0.85 s
+  process results agree 5/5
+Seed 51
+  Reference finished after 102/256 steps, 172 requests, 13 timer traps, 0.00 s
+  Model finished after 102/256 steps, 172 requests, 13 timer traps, 1.04 s
+  process results agree 5/5
+Seed 52
+  Reference finished after 117/256 steps, 186 requests, 17 timer traps, 0.00 s
+  Model finished after 117/256 steps, 186 requests, 17 timer traps, 0.93 s
+  process results agree 5/5
+Seed 53
+  Reference finished after 151/256 steps, 216 requests, 21 timer traps, 0.00 s
+  Model finished after 151/256 steps, 216 requests, 21 timer traps, 0.92 s
+  process results agree 5/5
+Seed 54
+  Reference finished after 171/256 steps, 244 requests, 27 timer traps, 0.00 s
+  Model finished after 171/256 steps, 244 requests, 27 timer traps, 1.05 s
+  process results agree 5/5
+Seed 55
+  Reference finished after 200/256 steps, 261 requests, 28 timer traps, 0.00 s
+  Model finished after 200/256 steps, 261 requests, 28 timer traps, 0.87 s
+  process results agree 5/5
+Seed 56
+  Reference finished after 213/256 steps, 277 requests, 32 timer traps, 0.00 s
+  Model finished after 213/256 steps, 277 requests, 32 timer traps, 1.02 s
+  process results agree 5/5
+Seed 57
+  Reference finished after 67/256 steps, 135 requests, 8 timer traps, 0.00 s
+  Model finished after 67/256 steps, 135 requests, 8 timer traps, 0.58 s
+  process results agree 5/5
+Seed 58
+  Reference finished after 96/256 steps, 165 requests, 11 timer traps, 0.00 s
+  Model finished after 96/256 steps, 165 requests, 11 timer traps, 0.72 s
+  process results agree 5/5
+Seed 59
+  Reference finished after 116/256 steps, 177 requests, 13 timer traps, 0.00 s
+  Model finished after 116/256 steps, 177 requests, 13 timer traps, 1.09 s
+  process results agree 5/5
+Seed 60
+  Reference finished after 132/256 steps, 196 requests, 17 timer traps, 0.00 s
+  Model finished after 132/256 steps, 196 requests, 17 timer traps, 1.17 s
+  process results agree 5/5
+Seed 61
+  Reference finished after 160/256 steps, 221 requests, 21 timer traps, 0.00 s
+  Model finished after 160/256 steps, 221 requests, 21 timer traps, 1.33 s
+  process results agree 5/5
+Seed 62
+  Reference finished after 171/256 steps, 245 requests, 27 timer traps, 0.00 s
+  Model finished after 171/256 steps, 245 requests, 27 timer traps, 1.56 s
+  process results agree 5/5
+Seed 63
+  Reference finished after 195/256 steps, 262 requests, 28 timer traps, 0.00 s
+  Model finished after 195/256 steps, 262 requests, 28 timer traps, 1.06 s
+  process results agree 5/5
+Seed 64
+  Reference finished after 201/256 steps, 270 requests, 32 timer traps, 0.00 s
+  Model finished after 201/256 steps, 270 requests, 32 timer traps, 1.70 s
+  process results agree 5/5
+Seed 65
+  Reference finished after 76/256 steps, 141 requests, 8 timer traps, 0.00 s
+  Model finished after 76/256 steps, 141 requests, 8 timer traps, 0.88 s
+  process results agree 5/5
+Seed 66
+  Reference finished after 81/256 steps, 155 requests, 11 timer traps, 0.00 s
+  Model finished after 81/256 steps, 155 requests, 11 timer traps, 1.64 s
+  process results agree 5/5
+Seed 67
+  Reference finished after 113/256 steps, 175 requests, 13 timer traps, 0.00 s
+  Model finished after 113/256 steps, 175 requests, 13 timer traps, 1.90 s
+  process results agree 5/5
+Seed 68
+  Reference finished after 120/256 steps, 187 requests, 17 timer traps, 0.00 s
+  Model finished after 120/256 steps, 187 requests, 17 timer traps, 2.06 s
+  process results agree 5/5
+Seed 69
+  Reference finished after 137/256 steps, 224 requests, 21 timer traps, 0.00 s
+  Model finished after 137/256 steps, 224 requests, 21 timer traps, 3.81 s
+  process results agree 5/5
+Seed 70
+  Reference finished after 182/256 steps, 247 requests, 27 timer traps, 0.00 s
+  Model finished after 182/256 steps, 247 requests, 27 timer traps, 2.67 s
+  process results agree 5/5
+Seed 71
+  Reference finished after 186/256 steps, 256 requests, 28 timer traps, 0.00 s
+  Model finished after 186/256 steps, 256 requests, 28 timer traps, 3.43 s
+  process results agree 5/5
+Seed 72
+  Reference finished after 201/256 steps, 270 requests, 32 timer traps, 0.00 s
+  Model finished after 201/256 steps, 270 requests, 32 timer traps, 5.21 s
+  process results agree 5/5
+Seed 73
+  Reference finished after 95/256 steps, 158 requests, 8 timer traps, 0.00 s
+  Model finished after 95/256 steps, 158 requests, 8 timer traps, 3.97 s
+  process results agree 5/5
+Seed 74
+  Reference finished after 81/256 steps, 155 requests, 11 timer traps, 0.00 s
+  Model finished after 81/256 steps, 155 requests, 11 timer traps, 2.81 s
+  process results agree 5/5
+Seed 75
+  Reference finished after 119/256 steps, 179 requests, 13 timer traps, 0.00 s
+  Model finished after 119/256 steps, 179 requests, 13 timer traps, 3.12 s
+  process results agree 5/5
+Seed 76
+  Reference finished after 129/256 steps, 193 requests, 17 timer traps, 0.00 s
+  Model finished after 129/256 steps, 193 requests, 17 timer traps, 3.17 s
+  process results agree 5/5
+Seed 77
+  Reference finished after 155/256 steps, 222 requests, 21 timer traps, 0.00 s
+  Model finished after 155/256 steps, 222 requests, 21 timer traps, 4.86 s
+  process results agree 5/5
+Seed 78
+  Reference finished after 165/256 steps, 240 requests, 27 timer traps, 0.00 s
+  Model finished after 165/256 steps, 240 requests, 27 timer traps, 5.77 s
+  process results agree 5/5
+Seed 79
+  Reference finished after 173/256 steps, 243 requests, 28 timer traps, 0.00 s
+  Model finished after 173/256 steps, 243 requests, 28 timer traps, 2.52 s
+  process results agree 5/5
+Seed 80
+  Reference finished after 199/256 steps, 272 requests, 32 timer traps, 0.00 s
+  Model finished after 199/256 steps, 272 requests, 32 timer traps, 2.58 s
+  process results agree 5/5
+Seed 81
+  Reference finished after 70/256 steps, 137 requests, 8 timer traps, 0.00 s
+  Model finished after 70/256 steps, 137 requests, 8 timer traps, 2.06 s
+  process results agree 5/5
+Seed 82
+  Reference finished after 92/256 steps, 157 requests, 11 timer traps, 0.00 s
+  Model finished after 92/256 steps, 157 requests, 11 timer traps, 3.26 s
+  process results agree 5/5
+Seed 83
+  Reference finished after 116/256 steps, 178 requests, 13 timer traps, 0.00 s
+  Model finished after 116/256 steps, 178 requests, 13 timer traps, 3.89 s
+  process results agree 5/5
+Seed 84
+  Reference finished after 130/256 steps, 198 requests, 17 timer traps, 0.00 s
+  Model finished after 130/256 steps, 198 requests, 17 timer traps, 3.82 s
+  process results agree 5/5
+Seed 85
+  Reference finished after 134/256 steps, 209 requests, 21 timer traps, 0.00 s
+  Model finished after 134/256 steps, 209 requests, 21 timer traps, 3.23 s
+  process results agree 5/5
+Seed 86
+  Reference finished after 185/256 steps, 249 requests, 27 timer traps, 0.00 s
+  Model finished after 185/256 steps, 249 requests, 27 timer traps, 3.60 s
+  process results agree 5/5
+Seed 87
+  Reference finished after 171/256 steps, 247 requests, 28 timer traps, 0.00 s
+  Model finished after 171/256 steps, 247 requests, 28 timer traps, 3.46 s
+  process results agree 5/5
+Seed 88
+  Reference finished after 189/256 steps, 262 requests, 32 timer traps, 0.00 s
+  Model finished after 189/256 steps, 262 requests, 32 timer traps, 3.06 s
+  process results agree 5/5
+Seed 89
+  Reference finished after 74/256 steps, 144 requests, 8 timer traps, 0.00 s
+  Model finished after 74/256 steps, 144 requests, 8 timer traps, 1.59 s
+  process results agree 5/5
+Seed 90
+  Reference finished after 110/256 steps, 170 requests, 11 timer traps, 0.00 s
+  Model finished after 110/256 steps, 170 requests, 11 timer traps, 1.22 s
+  process results agree 5/5
+Seed 91
+  Reference finished after 99/256 steps, 171 requests, 13 timer traps, 0.00 s
+  Model finished after 99/256 steps, 171 requests, 13 timer traps, 1.43 s
+  process results agree 5/5
+Seed 92
+  Reference finished after 112/256 steps, 187 requests, 17 timer traps, 0.00 s
+  Model finished after 112/256 steps, 187 requests, 17 timer traps, 1.86 s
+  process results agree 5/5
+Seed 93
+  Reference finished after 142/256 steps, 209 requests, 21 timer traps, 0.00 s
+  Model finished after 142/256 steps, 209 requests, 21 timer traps, 1.77 s
+  process results agree 5/5
+Seed 94
+  Reference finished after 180/256 steps, 250 requests, 27 timer traps, 0.00 s
+  Model finished after 180/256 steps, 250 requests, 27 timer traps, 1.94 s
+  process results agree 5/5
+Seed 95
+  Reference finished after 179/256 steps, 247 requests, 28 timer traps, 0.00 s
+  Model finished after 179/256 steps, 247 requests, 28 timer traps, 2.59 s
+  process results agree 5/5
+Seed 96
+  Reference finished after 198/256 steps, 267 requests, 32 timer traps, 0.00 s
+  Model finished after 198/256 steps, 267 requests, 32 timer traps, 4.54 s
+  process results agree 5/5
+Seed 97
+  Reference finished after 88/256 steps, 150 requests, 8 timer traps, 0.00 s
+  Model finished after 88/256 steps, 150 requests, 8 timer traps, 2.67 s
+  process results agree 5/5
+Seed 98
+  Reference finished after 86/256 steps, 153 requests, 11 timer traps, 0.00 s
+  Model finished after 86/256 steps, 153 requests, 11 timer traps, 2.45 s
+  process results agree 5/5
+Seed 99
+  Reference finished after 125/256 steps, 183 requests, 13 timer traps, 0.00 s
+  Model finished after 125/256 steps, 183 requests, 13 timer traps, 2.74 s
+  process results agree 5/5
+Seed 100
+  Reference finished after 142/256 steps, 206 requests, 17 timer traps, 0.00 s
+  Model finished after 142/256 steps, 206 requests, 17 timer traps, 2.89 s
+  process results agree 5/5
+Agent totals across 101 workloads
+  dispatcher (decision, gene results/m2/dispatcher.gene, V=38 D=16 H=2 F=64 L=1 T=2, 4566 parameters)
+    exact 7214/7214, model exact 7214/7214, outcomes differing 0/7214, unknown 0/7214 (reference undefined 0/7214), faults 0/7214
+    declined exact 0/0, model exact with multiple legal first tokens 7214/7214
+  scheduler (decision, gene results/m2/scheduler.gene, V=38 D=32 H=4 F=128 L=2 T=11, 27942 parameters)
+    exact 3160/3160, model exact 3059/3059, outcomes differing 0/3160, unknown 0/3160 (reference undefined 0/3160), faults 0/3160
+    declined exact 101/101, model exact with multiple legal first tokens 2050/2050
+  process (procedure, gene results/m2/process.gene, V=38 D=32 H=4 F=128 L=2 T=70, 27942 parameters)
+    exact 1010/1010, model exact 1010/1010, outcomes differing 0/1010, unknown 0/1010 (reference undefined 0/1010), faults 0/1010
+  memory (procedure, gene results/m2/memory.gene, V=38 D=32 H=4 F=128 L=3 T=83, 40646 parameters)
+    exact 3781/3781, model exact 3781/3781, outcomes differing 0/3781, unknown 0/3781 (reference undefined 0/3781), faults 0/3781
+  frame (decision, gene results/m2/frame.gene, V=38 D=16 H=4 F=64 L=1 T=9, 4566 parameters)
+    exact 1256/1256, model exact 1162/1162, outcomes differing 0/1256, unknown 0/1256 (reference undefined 0/1256), faults 0/1256
+    declined exact 94/94, model exact with multiple legal first tokens 995/995
+  cache (decision, gene results/m2/cache.gene, V=38 D=32 H=4 F=128 L=2 T=10, 27942 parameters)
+    exact 94/94, model exact 94/94, outcomes differing 0/94, unknown 0/94 (reference undefined 0/94), faults 0/94
+    declined exact 0/0, model exact with multiple legal first tokens 94/94
+  filesystem (procedure, gene results/m1/fs-D64-L3-H4-s1.gene, V=24 D=64 H=4 F=256 L=3 T=96, 153176 parameters)
+    exact 1197/1197, model exact 1197/1197, outcomes differing 0/1197, unknown 0/1197 (reference undefined 0/1197), faults 0/1197
+  driver (procedure, gene results/m2/driver.gene, V=38 D=32 H=4 F=128 L=2 T=17, 27942 parameters)
+    exact 2554/2554, model exact 2554/2554, outcomes differing 0/2554, unknown 0/2554 (reference undefined 0/2554), faults 0/2554
+  loader (procedure, gene results/m2/loader.gene, V=38 D=32 H=4 F=128 L=2 T=61, 27942 parameters)
+    exact 505/505, model exact 505/505, outcomes differing 0/505, unknown 0/505 (reference undefined 0/505), faults 0/505
+Service totals across 101 workloads
+  OPEN
+    exact 101/101, model exact 101/101, outcomes differing 0/101, unknown 0/101 (reference undefined 0/101), faults 0/101
+  READ
+    exact 995/995, model exact 995/995, outcomes differing 0/995, unknown 0/995 (reference undefined 0/995), faults 0/995
+  CLOSE
+    exact 101/101, model exact 101/101, outcomes differing 0/101, unknown 0/101 (reference undefined 0/101), faults 0/101
+  TRAP
+    exact 7214/7214, model exact 7214/7214, outcomes differing 0/7214, unknown 0/7214 (reference undefined 0/7214), faults 0/7214
+    declined exact 0/0, model exact with multiple legal first tokens 7214/7214
+  PICK
+    exact 3160/3160, model exact 3059/3059, outcomes differing 0/3160, unknown 0/3160 (reference undefined 0/3160), faults 0/3160
+    declined exact 101/101, model exact with multiple legal first tokens 2050/2050
+  SPAWN
+    exact 505/505, model exact 505/505, outcomes differing 0/505, unknown 0/505 (reference undefined 0/505), faults 0/505
+  EXIT
+    exact 505/505, model exact 505/505, outcomes differing 0/505, unknown 0/505 (reference undefined 0/505), faults 0/505
+  EXEC
+    exact 505/505, model exact 505/505, outcomes differing 0/505, unknown 0/505 (reference undefined 0/505), faults 0/505
+  FAULT
+    exact 1256/1256, model exact 1256/1256, outcomes differing 0/1256, unknown 0/1256 (reference undefined 0/1256), faults 0/1256
+  BACK
+    exact 2020/2020, model exact 2020/2020, outcomes differing 0/2020, unknown 0/2020 (reference undefined 0/2020), faults 0/2020
+  FREE
+    exact 505/505, model exact 505/505, outcomes differing 0/505, unknown 0/505 (reference undefined 0/505), faults 0/505
+  FRAME
+    exact 1256/1256, model exact 1162/1162, outcomes differing 0/1256, unknown 0/1256 (reference undefined 0/1256), faults 0/1256
+    declined exact 94/94, model exact with multiple legal first tokens 995/995
+  EVICT
+    exact 94/94, model exact 94/94, outcomes differing 0/94, unknown 0/94 (reference undefined 0/94), faults 0/94
+    declined exact 0/0, model exact with multiple legal first tokens 94/94
+  DISK
+    exact 1256/1256, model exact 1256/1256, outcomes differing 0/1256, unknown 0/1256 (reference undefined 0/1256), faults 0/1256
+  PUT
+    exact 1298/1298, model exact 1298/1298, outcomes differing 0/1298, unknown 0/1298 (reference undefined 0/1298), faults 0/1298
+All process results agree in 101/101 workloads
+Wall time 326.42 s

@@ -9,6 +9,18 @@ stable enough to host a filesystem, and, if it cannot, how exactly it fails.
 The aim: an operating system made only of machine-learning components on bare metal, which
 heals itself and delivers a reliable filesystem.
 
+**State at the end of 1 December 2026.** Every agent of the design table exists as a small
+model, trained in at most about five minutes each (the filesystem keeps the gene of 30
+November), and the whole operating system runs end to end: five user processes per
+workload are loaded from disk, scheduled and preempted, fault in their pages, open and read
+a file and write to the console, with every decision made by a trained model and the reference
+running alongside as a shadow. On 101 workloads all 20,771 agent requests were served
+exactly as the reference serves them, and every process gave the reference's results.
+The same system, nine genes in one image, runs in assembly booted in QEMU and agrees with
+the Julia run token for token and byte for byte. These workloads are small and easy; see
+[The operating system, version 1](#the-operating-system-version-1) for what this does
+and does not show.
+
 **State at the end of 30 November 2026.** A transformer of 153,176 parameters, trained from
 scratch, serves a read-only filesystem (open, read, close) with about one wrong request in
 250,000. The runner that executes it is written in assembly and agrees with the Julia model
@@ -53,6 +65,16 @@ way through the sweep over sizes and seeds; see [Results so far](#results-so-far
 | `train/measure.jl` | Errors by role of token and by comparison; lifetimes on long workloads with the reference as shadow. |
 | `train/longlife.jl`, `train/aftermath.jl` | Lifetimes on very long workloads; what happens to memory after the first error. |
 | `results/m1/` | The logs of the runs of 30 November 2026, their table (`runs.tsv`), the test log, and the best gene. |
+| `ref/os/README.md` | **The contract of the operating system of many agents**: tokens, the ten spaces of memory, every agent's tables and transcripts, the fixed layer, how runs are measured. |
+| `ref/os/core.jl`, `ref/os/OS.jl` | The runner with COPY and SEND (messages served by nested requests), decisions masked to their legal options, the scribe, the registry of agents. |
+| `ref/os/{dispatcher,scheduler,process,memory,cache,filesystem,driver,loader}.jl` | Each agent as ordinary code, with the sampler its model is trained on. |
+| `ref/os/kernel.jl`, `ref/os/workload.jl` | The fixed layer (processor, console, trap entry, context switch, boot, the loop, the shadow) and the workloads (`workload(seed)`; seed 0 is canonical). |
+| `train/agent.jl`, `train/models.jl` | Train any agent within a time limit; genes as running agents. |
+| `test/os-{process,memory,small,system}.jl` | Tests of the agents' references and of the system. |
+| `test/os-decisions.jl`, `test/os-memory-models.jl` | The small genes scored on every input they can be given; the memory gene by case. |
+| `test/smoke.jl` | **The smoke test**: the workloads run twice, by the references and by the models with the shadow; writes `build/m2/boot.img` and `smoke.trace`. |
+| `src/os/`, `test/os-asm/`, `os.mk` | The system in assembly: the runner of the contract, nine genes, the fixed layer; compared with the Julia trace as a Linux process and booted. |
+| `results/m2/` | The eight genes trained on 1 December 2026 (1.6 MB in all) and their training logs. |
 
 A *gene* is a model as the assembly reads it: eight 64-bit integers (`"SOMAGENE"`, V, D, H, F,
 L, T, p), then θ as doubles in PicoGPT's order, then the positional code P (D×T).
@@ -74,6 +96,22 @@ The gene is trained when it is missing (about 25 minutes). To use the saved one 
 mkdir -p build/m1 && cp results/m1/fs-D64-L3-H4-s1.gene build/m1/
 julia --startup-file=no test/reference.jl      # the reference filesystem
 ```
+
+The operating system of many agents, from the saved genes (no training needed):
+
+```sh
+julia --startup-file=no test/os-process.jl       # process manager and loader (about 30 s)
+julia --startup-file=no test/os-memory.jl        # memory manager and frame head
+julia --startup-file=no test/os-small.jl         # dispatcher, scheduler, cache manager, driver
+julia --startup-file=no test/os-system.jl        # the reference system and the shadow
+julia --startup-file=no -t 4 test/smoke.jl [variants=8]    # the smoke test (variants=100: about 5 min)
+make os-host-test os-kernel-test os-kernel-boot-test        # the assembly runner and fixed layer
+make os-smoke-host-test os-boot-test             # the trained run in assembly, process and booted
+julia --startup-file=no -t 4 train/agent.jl agent=memory D=32 L=3 steps=4000 batch=64   # retrain one agent
+```
+
+`make os-smoke-host-test os-boot-test` compare with `build/m2/smoke.trace`, which the smoke
+test writes; run the smoke test first.
 
 ## The design agreed so far
 
@@ -242,6 +280,142 @@ has gone wrong, and its memory is compared with the reference's after every requ
 
 Booted under software emulation, a request takes about 2.4 seconds.
 
+## The operating system, version 1
+
+Built on 1 December 2026 in one day, for breadth: every agent of the design table present,
+trained, and running together. The contract is [`ref/os/README.md`](ref/os/README.md);
+what follows summarises it and the results.
+
+**How it is put together.** Ten spaces of 4096 bytes: one per agent, user memory (eight
+frames of sixteen bytes) and a disk (256 blocks of sixteen bytes). An agent reaches only
+its own space with LOAD and STORE; it reaches others only by SEND, a message that the
+runner serves as a nested request and whose answer (two digits, or FAIL) it writes into
+the sender's transcript. COPY moves sixteen bytes; only the driver may, from disk to user
+memory. The fixed layer is ordinary code: a small processor (nine instructions, 64 bytes of
+virtual memory per process in four pages), the console, trap entry, the context switch,
+boot. It enforces and decides nothing. Every procedure was designed to be easy to learn:
+short transcripts (at most 84 tokens), copying digits, few comparisons (most with 00), no
+address arithmetic. An answer counts as success only if it is exactly `0 0`, so a wrong
+reply stops at the next agent.
+
+**The agents.** Every model is a PicoGPT transformer with 4 heads (the dispatcher 2),
+trained from scratch by imitating its reference on random tables (`train/agent.jl`). A
+decision model chooses only among the legal options, which the fixed layer computes. The
+"teacher-forced" column is the model's greedy tokens given the reference's past, on 2,000
+fresh samples; where an agent has few possible inputs these largely repeat training, so
+the next column gives scores on every input, or on inputs training never saw. Seconds of
+training are wall time on four threads of a laptop at a load of 25 to 45 from other work,
+including compilation.
+
+| Agent | Kind | Shape | Parameters | Training | Teacher-forced, requests wrong | Every input / unseen inputs |
+|---|---|---|---|---|---|---|
+| Dispatcher | decision: trap → service | D16 L1 H2 | 4,566 | 200 steps of 64, 53 s | 0 of 2,000 | 0 wrong of all 9 (all seen in training) |
+| Scheduler | decision: next pid and slice | D32 L2 | 27,942 | 1,338 of 128 (time limit), 300 s | 0 of 2,000 | 0 of all 50,440; 0 of the 30,580 unseen |
+| Process manager | procedure: SPAWN, EXIT | D32 L2 | 27,942 | 2,000 of 64, 258 s | 0 of 2,000 | 1,804 of the 2,000 repeat training; 0 of the 196 unseen |
+| Memory manager | procedure: FAULT, BACK, FREE | D32 L3 | 40,646 | 2,250 of 64 (time limit), 301 s | 3 of 2,000 (all at decisions on failing FAULTs) | — |
+| its frame head | decision: a free frame | D16 L1 | 4,566 | 600 of 64, 107 s | 0 of 2,000 | 0 of all 255 masks (247 with a real choice) |
+| Cache manager | decision: a frame to take back | D32 L2 | 27,942 | 2,000 of 128, 121 s | 0 of 2,000 | 0 of all 2,040 (all seen in training) |
+| Filesystem | procedure: OPEN, READ, CLOSE | D64 L3 | 153,176 | the gene of 30 November (6,000 of 256, about 25 min on 16 threads) | 0 of 20,000 (30 November) | — |
+| Driver | procedure: PUT (console), DISK | D32 L2 | 27,942 | 600 of 64, 74 s | 0 of 2,000 | 0 of all 2,304 (all seen in training) |
+| Loader | procedure: EXEC | D32 L2 | 27,942 | 2,000 of 64, 122 s | 0 of 2,000 | 46 of the 2,000 repeat training; 0 of the 1,954 unseen |
+
+The smaller shape failed for the memory manager: D32 with two blocks had 463 of 2,000
+requests wrong after 800 steps. Depth helped again, as for the filesystem.
+
+**The smoke test** (`test/smoke.jl variants=100`): the canonical workload and 100 variants
+(spawn order, disk layout, files, yields), each run twice, by the references and by the
+models, nothing corrected, with every request at every depth also served by the reference
+on a copy of the machine as the shadow. Five processes per workload: init spawns a `cat`
+(opens a file, reads it to the end, prints it), a program that writes and adds bytes in
+pages of zeros, a yielder and a greeting. The canonical run: 115 steps, 185 requests, 15
+timer traps, two evictions, one page read back after being taken; 2.6 s by the references,
+13.6 s by the models.
+
+| Agent | Requests over 101 workloads | Served exactly | Decided by the fixed layer (no legal option) | Model's choices with more than one legal option |
+|---|---|---|---|---|
+| Dispatcher | 7,214 | 7,214 | 0 | 7,214 |
+| Scheduler | 3,160 | 3,160 | 101 | 2,050 (pid; the slice is always a choice of 15) |
+| Process manager | 1,010 | 1,010 | | |
+| Memory manager | 3,781 | 3,781 | | |
+| Frame head | 1,256 | 1,256 | 94 | 995 |
+| Cache manager | 94 | 94 | 0 | 94 |
+| Filesystem | 1,197 | 1,197 | | |
+| Driver | 2,554 | 2,554 | | |
+| Loader | 505 | 505 | | |
+
+No faults, no request whose outcome differed, no request the shadow could not judge. Every
+process's console output and exit code agreed with the reference run in 101 of 101
+workloads. Whole run: 326 s. The report is `results/m2/logs/smoke.log`; the assembly comparisons, `results/m2/logs/asm.log`.
+
+**In assembly** (`make os-smoke-host-test os-boot-test`): the nine genes, the runner of the
+contract and the fixed layer, as a Linux process and booted in QEMU with no disk and no
+network, reproduce the canonical model run exactly: 185 requests, 3,212 tokens, 100
+instruction attempts and 15 timer events with the processor's state, all 40,960 bytes of
+memory at the end, 9 console bytes, 8 process records. Two smaller fixtures test the runner
+(17 requests) and the fixed layer (13 requests, booted too) the same way.
+
+**Reviews.** Each piece was reviewed by a second model (GPT 6.2 Sol), fixed, and
+re-checked once; all four were accepted in the second round with open issues. What the
+first round found and how it was closed:
+
+- *Failure answers taken for success.* SPAWN and EXEC took any reply as an acknowledgment,
+  EXIT replied 00 when freeing memory failed, and FAULT reported success when reading the
+  page from disk failed, leaving a page marked present with nothing in it. Now only
+  exactly `0 0` is success, with a FAIL path in each (FAULT undoes the page entry and
+  frees the frame). All three agents retrained.
+- *A misrouted trap leaked a frame*: a timer trap the dispatcher sends to FAULT installed a
+  second frame for a present page. The fixed layer now sends FAULT only for an absent page.
+- *Writes lost on eviction*: a program could write to a page backed by disk, which the
+  cache manager could take back and read again. Such pages are now read-only.
+- *The measurement could flatter*: a corrupted model output could crash the shadow; the
+  canonical trace could come from a run in which some agents were silently the reference;
+  a replayed answer could be borrowed across a different presentation; decisions the fixed
+  layer answered itself counted as model agreement; the trace did not pin the processor;
+  185 requests were too few. All fixed: reference exceptions count as unknown, canonical
+  artifacts need all nine genes, replay checks the presented request, declines are
+  reported apart, every instruction attempt is traced, and the variants raise the counts
+  tenfold and more.
+- *"0 of 2,000" meant less than it said* for agents with few inputs: they are now scored on
+  every input (`test/os-decisions.jl`), with forced and real choices apart, and with how
+  many inputs training saw. The scheduler's and cache manager's samples now present
+  history as the running system does; both retrained.
+- Tests that could pass a wrong transcript now compare literal transcripts and the exact
+  positions of decisions.
+
+**What this does not show.**
+
+- *Reliability.* The workloads are short (at most 281 requests each) and nearly all
+  their requests take the success path: across the variants every OPEN, CLOSE and page-in
+  succeeded, and the only failures are normal end of file and the fixed layer's declines.
+  The error paths the models were trained on (wrong replies, failing disks, full tables)
+  are measured only on samples, not in the running system.
+- *That the small agents generalise.* The dispatcher, cache manager and driver saw every
+  input they can be given during training; their perfect scores show memorised tables. The
+  scheduler (0 of 30,580 unseen inputs wrong) and the loader (0 of 1,954 unseen) are the
+  evidence of generalisation; the process manager's evaluation was 90% training
+  transcripts.
+- *The memory manager on its hardest path.* It is wrong on 3 of 2,000 fresh requests, all
+  failing FAULTs: after an eviction it took the replies `a 0`, `5 0` and `c 0` from DISK for
+  success on 3 of 71 such cases, leaving a page marked present with nothing copied in.
+- *Long lifetimes* as measured for the filesystem on 30 November: nothing here ran for more
+  than a few hundred requests in a row.
+
+**Open issues** (from the second round of review, not fixed today):
+
+- FREE trusts the page table: a stale entry left by a wrong digit elsewhere can make it
+  release a frame that now belongs to another process. Checking owners is not done.
+- The memory manager's acknowledgment errors above; more samples of nonzero replies ending
+  in 0 after an eviction should fix them.
+- The workload variants lack failure cases: add a missing file and memory exhaustion, and
+  assert them.
+- On a data fault the processor trace drops the fetched operand, so two processors that
+  read a different operand and fail the same page-in leave the same record.
+- `train/agent.jl` reports no score on transcripts training never saw; `test/os-decisions.jl`
+  counts what training saw by replaying the current sampler, which is wrong for a gene
+  trained with an older one; it scores the driver without the console attached. The cache
+  gene was trained before its sampler's retry was changed (which affects only retried
+  histories).
+
 ## Next steps
 
 1. **Finish the sweep.** 15 of 27 runs are missing (`D` in 32, 64, 128; `L` in 2, 3, 4;
@@ -254,7 +428,13 @@ Booted under software emulation, a request takes about 2.4 seconds.
    to measure what the pointer trick is worth.
 4. **Self-healing on purpose:** redundancy in the tables, and agents trained to find and
    repair differences, measured against the repair that version 0 gets for free.
-5. **The other agents** of the table above, each first as reference code.
+5. ~~The other agents~~: done on 1 December, see [version 1](#the-operating-system-version-1).
+6. **Make version 1 hard.** Workloads that reach the failure paths (missing files, full
+   memory, many processes, long runs of thousands of requests) and lifetimes measured as
+   for the filesystem; then the open issues above, starting with FREE checking owners.
+7. **Agents that do not memorise.** Larger input spaces (more processes, frames, programs)
+   so that every agent's score measures generalisation, and an evaluation on unseen
+   transcripts in the trainer.
 
 Open: whether to give the models an `ADD` operation (the richer the operations, the less a
 model computes and the more it only decides); the larger version with hundreds of cells and

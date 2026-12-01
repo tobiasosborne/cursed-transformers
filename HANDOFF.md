@@ -89,7 +89,35 @@ Those weights do not load any more and are not in the repository.
 ## soma
 
 `soma/` is a second experiment, added on 2026-11-30 from a separate working copy
-(`~/Projects/soma` on the machine Spiral, which also holds the other trained genes under
-`build/m1/`). Its state, results and next steps are in [soma/README.md](soma/README.md).
-Nothing in this file applies to it, except that it also takes its model and training code
-from PicoGPT.jl (a snapshot in `soma/train/picogpt`).
+(`~/Projects/soma` on the machine Spiral, which also holds the other trained genes of 30
+November under `build/m1/`). Its state, results and next steps are in
+[soma/README.md](soma/README.md). Nothing above applies to it, except that it also takes
+its model and training code from PicoGPT.jl (a snapshot in `soma/train/picogpt`).
+
+**1 December 2026: the operating system of many agents, version 1** (branch
+`soma-os-smoke`, not merged). Every agent of the design table exists as reference code
+and as a trained model (`results/m2/`, eight genes, 4,566 to 40,646 parameters, each
+trained in at most about five minutes on four threads; the filesystem keeps the gene of 30
+November). The whole system runs workloads end to end with every decision made by a model
+and the reference as a shadow: on 101 workloads all 20,771 requests were served exactly
+and every process gave the reference's results. The same run in assembly (nine genes in
+one image, booted in QEMU) agrees token for token and byte for byte. Read
+`soma/ref/os/README.md` (the contract) first, then the section "The operating system,
+version 1" of `soma/README.md`, which lists what this does not show and the open issues
+left by review.
+
+Practical notes for soma:
+
+- Run everything from `soma/`. Nothing needs training: the genes are saved. The smoke test
+  `julia --startup-file=no -t 4 test/smoke.jl` writes `build/m2/boot.img` and `smoke.trace`,
+  which `make os-smoke-host-test os-boot-test` compare against; run it first.
+- `make fault-test` now works on a fresh clone (it used to fail because nothing made
+  `build/`).
+- `train/agent.jl agent=<name>` trains any agent and stops itself after `minutes=5`; under
+  load, Julia's start and compilation take one to three minutes on top.
+- The agents' files register themselves in `OS.AGENTS`; a new agent is a new file in
+  `ref/os/` added to the list in `ref/os/OS.jl`, with its transcripts in the contract.
+- The agents' samplers decide what a model learns. Two lessons of the day: a sampler must
+  show the states the running system reaches (boot, history of decisions), and rare
+  failure answers must be frequent enough (wrong replies were misread as `0 0` until they
+  were one sample in ten).

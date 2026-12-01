@@ -1,0 +1,6 @@
+# make os-host-test os-kernel-test os-kernel-boot-test os-smoke-host-test os-boot-test   (1 December 2026, from scratch)
+ok  build/os-asm/runner.host: 17 requests, 353 tokens, 0 instruction attempts, 0 timers, requests_only after 0 steps, 40960 memory bytes, 0 console bytes, 8 process records
+ok  build/os-asm/kernel/host: 13 requests, 113 tokens, 13 instruction attempts, 2 timers, finished after 15 steps, 40960 memory bytes, 1 console bytes, 8 process records
+ok  build/os-asm/kernel/booted: 13 requests, 113 tokens, 13 instruction attempts, 2 timers, finished after 15 steps, 40960 memory bytes, 1 console bytes, 8 process records
+ok  build/os-asm/smoke.host: 185 requests, 3212 tokens, 100 instruction attempts, 15 timers, finished after 115 steps, 40960 memory bytes, 9 console bytes, 8 process records
+ok  build/os-asm/smoke.booted: 185 requests, 3212 tokens, 100 instruction attempts, 15 timers, finished after 115 steps, 40960 memory bytes, 9 console bytes, 8 process records
