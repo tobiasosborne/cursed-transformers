@@ -117,7 +117,9 @@ function report(name)
         [("one trap code", trues(length(all_inputs)))]
     else
         forced = [r[2] for r in results]
-        [("forced (1 option)", forced), ("more than 1 option", .!forced)]
+        # The scheduler's slice is always a choice of fifteen; only its pid can be forced.
+        name == :scheduler ? [("one ready pid", forced), ("several ready pids", .!forced)] :
+                             [("forced (1 option)", forced), ("more than 1 option", .!forced)]
     end
     @printf("  exhaustive, as run:  %-20s %7s %7s %7s %12s %7s %12s\n",
             "", "inputs", "wrong", "seen", "seen wrong", "unseen", "unseen wrong")

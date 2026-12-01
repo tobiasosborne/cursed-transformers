@@ -62,9 +62,9 @@ end
 
 "In use, blocks and the last victim, as the system has them after a few evictions."
 function cache_history(rng)
-    backed = rand(rng)
-    page() = rand(rng) < backed ? rand(rng, 0x01:0xff) : 0x00
     while true
+        backed = rand(rng)                  # drawn again on each try, so no try can stall
+        page() = rand(rng) < backed ? rand(rng, 0x01:0xff) : 0x00
         block, h = [page() for _ in 1:8], 0
         for _ in 1:rand(rng, 0:16)
             takeable = [g for g in 0:7 if block[g + 1] != 0]
