@@ -1,18 +1,24 @@
-[slot 1 acquired by memfix at 10:28:54]
-memory agent: D = 32, L = 3, H = 4, T = 83, 40646 parameters, seed 1, 1000 steps of 64, η = 0.003, 4 threads, at most 5.0 minutes
-step   250  loss 0.17404  tokens 0.94396  requests 0.3711  (unmasked; 18 s)
-step   500  loss 0.02623  tokens 0.99491  requests 0.8652  (unmasked; 26 s)
-step   750  loss 0.00322  tokens 0.99928  requests 0.9766  (unmasked; 36 s)
-step  1000  loss 0.00040  tokens 0.99994  requests 0.9980  (unmasked; 48 s)
+# julia --startup-file=no -t 4 train/agent.jl agent=memory D=32 L=3 H=4 steps=4000 batch=64 tag=long  (run by the orchestrator after the review fixes; the earlier 1000-step run had 14 of 2000 wrong)
+memory agent: D = 32, L = 3, H = 4, T = 83, 40646 parameters, seed 1, 4000 steps of 64, η = 0.003, 4 threads, at most 5.0 minutes
+step   250  loss 0.16125  tokens 0.94456  requests 0.3906  (unmasked; 35 s)
+step   500  loss 0.02042  tokens 0.99441  requests 0.8418  (unmasked; 88 s)
+step   750  loss 0.01711  tokens 0.99734  requests 0.9160  (unmasked; 107 s)
+step  1000  loss 0.00623  tokens 0.99851  requests 0.9473  (unmasked; 125 s)
+step  1250  loss 0.00138  tokens 0.99956  requests 0.9844  (unmasked; 134 s)
+step  1500  loss 0.00555  tokens 0.99983  requests 0.9941  (unmasked; 158 s)
+step  1750  loss 0.00018  tokens 0.99994  requests 0.9980  (unmasked; 184 s)
+step  2000  loss 0.00012  tokens 0.99989  requests 0.9961  (unmasked; 223 s)
+step  2250  loss 0.00002  tokens 1.00000  requests 1.0000  (unmasked; 301 s)
+stopped by the time limit after 2250 steps
 
-teacher-forced, 2000 fresh samples of memory: tokens wrong 14 of 68756 (2.04e-04); requests wrong 14 of 2000 (7.00e-03); 34.4 agent tokens per request
+teacher-forced, 2000 fresh samples of memory: tokens wrong 3 of 68756 (4.36e-05); requests wrong 3 of 2000 (1.50e-03); 34.4 agent tokens per request
   role        tokens    wrong       rate  first wrong
   const        27611        0   0.00e+00            0
-  copy         21343       10   4.69e-04           10
+  copy         21343        0   0.00e+00            0
   count         2025        0   0.00e+00            0
-  decide        5162        4   7.75e-04            4
+  decide        5162        3   5.81e-04            3
   op           12615        0   0.00e+00            0
   BACK succeeds       301 requests,     0 wrong (0.00e+00)
-  FAULT fails         327 requests,    14 wrong (4.28e-02)
+  FAULT fails         327 requests,     3 wrong (9.17e-03)
   FAULT succeeds      697 requests,     0 wrong (0.00e+00)
   FREE succeeds       675 requests,     0 wrong (0.00e+00)
