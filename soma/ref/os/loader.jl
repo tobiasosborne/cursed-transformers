@@ -14,10 +14,13 @@
 #
 # Nothing is read from disk here: pages come in when they are first touched (FAULT).
 #
-# Beyond the contract (ref/os/README.md says nothing on it): when a BACK answers FAIL (the
-# memory manager faulted), EXEC writes FAIL at once. The sampler shows this rarely.
+# An answer is a success only if it is exactly 0 0. When a BACK answers anything else (FAIL:
+# the memory manager faulted; or another byte), EXEC writes FAIL at once, after the answer.
+# The sampler shows this rarely.
 #
 # The longest transcript: 3 (request) + 4·(6 LOAD + 8 SEND and answer) + 3 (REPLY) = 62.
+# One failing at page k (0…3) is 3 + k·14 + 6 (LOAD) + 8 (SEND and answer; 7 if the answer
+# is FAIL) + 1 (FAIL), at most 3 + 42 + 15 = 60.
 
 const LOADER_LIMIT = 62
 const LOADER_PAGES = 4
@@ -26,11 +29,12 @@ function loader_exec!(s::Scribe, p, g)
     for v in 0:LOADER_PAGES-1
         page = v == 0 ? :const : :count
         b = load!(s, g << 4 | v, (:const, :copy, page))
-        a = send!(s, BACK, [p, v, b >> 4, b & 15], [:copy, page, :copy, :copy])
-        # the path not taken: on FAIL, the next LOAD (or the REPLY after the last page);
-        # on 00, FAIL
-        a == :fail ? branch!(s, v == LOADER_PAGES - 1 ? REPLY : LOAD) : branch!(s, FAIL)
-        a == :fail && return fail!(s)
+        # the page digit copies the one just written in the LOAD
+        ok = send!(s, BACK, [p, v, b >> 4, b & 15]) == 0
+        # the path not taken: on 00, FAIL; on anything else, the next LOAD (or the REPLY
+        # after the last page)
+        ok ? branch!(s, FAIL) : branch!(s, v == LOADER_PAGES - 1 ? REPLY : LOAD)
+        ok || return fail!(s)
     end
     reply!(s, 0, (:const, :const))
 end
@@ -58,12 +62,16 @@ end
     transcript, roles = sample_loader(rng)
 
 A random program table and `EXEC p g` (pid 0…7, program 0…f), served by the reference,
-with each BACK answered 00 (FAIL one time in eighty, so about one request in twenty fails).
+with each BACK answered 00; FAIL one time in eighty and another byte (`wrong_reply`,
+ref/os/process.jl) one time in thirty, so about one request in six fails. Other replies
+come more often than FAIL because they are harder: a model trained on one in a hundred and
+twenty read 3 0 as 0 0 at the last page.
 """
 function sample_loader(rng)
     memory = loader_random_table!(rng, machine_memory())
     request = [EXEC; hex(rand(rng, 0:7), 1); hex(rand(rng, 0:15), 1)]
-    reference!(memory, :loader, request; post = r -> rand(rng) < 1 / 80 ? [FAIL] : hex(0, 2))
+    post = r -> (u = rand(rng); u < 1 / 80 ? [FAIL] : u < 1 / 80 + 1 / 30 ? wrong_reply(rng) : hex(0, 2))
+    reference!(memory, :loader, request; post)
 end
 
 register!(Agent(:loader, :procedure, LOADER_LIMIT, serve_loader, sample_loader))

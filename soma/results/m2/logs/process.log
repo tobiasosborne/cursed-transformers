@@ -1,21 +1,22 @@
-[slot 1 acquired by process at 09:47:40]
+[slot 1 acquired by procfix-process at 10:23:58]
 process agent: D = 32, L = 2, H = 4, T = 70, 27942 parameters, seed 1, 2000 steps of 64, η = 0.003, 4 threads, at most 5.0 minutes
-step   250  loss 0.07149  tokens 0.97807  requests 0.5586  (52 s)
-step   500  loss 0.00408  tokens 0.99992  requests 0.9980  (100 s)
-step   750  loss 0.00017  tokens 0.99992  requests 0.9980  (137 s)
-step  1000  loss 0.00007  tokens 0.99970  requests 0.9922  (175 s)
-step  1250  loss 0.00000  tokens 1.00000  requests 1.0000  (201 s)
-step  1500  loss 0.00000  tokens 1.00000  requests 1.0000  (221 s)
-step  1750  loss 0.00000  tokens 1.00000  requests 1.0000  (258 s)
-step  2000  loss 0.00000  tokens 1.00000  requests 1.0000  (298 s)
+step   250  loss 0.09283  tokens 0.97448  requests 0.5078  (unmasked; 37 s)
+step   500  loss 0.00450  tokens 0.99879  requests 0.9688  (unmasked; 64 s)
+step   750  loss 0.00071  tokens 0.99955  requests 0.9883  (unmasked; 130 s)
+step  1000  loss 0.00054  tokens 0.99985  requests 0.9961  (unmasked; 145 s)
+step  1250  loss 0.00006  tokens 1.00000  requests 1.0000  (unmasked; 157 s)
+step  1500  loss 0.00000  tokens 1.00000  requests 1.0000  (unmasked; 237 s)
+step  1750  loss 0.00000  tokens 1.00000  requests 1.0000  (unmasked; 252 s)
+step  2000  loss 0.00000  tokens 1.00000  requests 1.0000  (unmasked; 258 s)
 
-teacher-forced, 2000 fresh samples of process: tokens wrong 0 of 52428 (0.00e+00); requests wrong 0 of 2000 (0.00e+00); 26.2 agent tokens per request
+teacher-forced, 2000 fresh samples of process: tokens wrong 0 of 51454 (0.00e+00); requests wrong 0 of 2000 (0.00e+00); 25.7 agent tokens per request
   role        tokens    wrong       rate  first wrong
-  const        24747        0   0.00e+00            0
-  copy         10378        0   0.00e+00            0
-  count         3349        0   0.00e+00            0
-  decide        5271        0   0.00e+00            0
-  op            8683        0   0.00e+00            0
-  EXIT succeeds       996 requests,     0 wrong (0.00e+00)
-  SPAWN fails         141 requests,     0 wrong (0.00e+00)
-  SPAWN succeeds      863 requests,     0 wrong (0.00e+00)
+  const        24068        0   0.00e+00            0
+  copy         10264        0   0.00e+00            0
+  count         3261        0   0.00e+00            0
+  decide        6285        0   0.00e+00            0
+  op            7576        0   0.00e+00            0
+  EXIT fails          143 requests,     0 wrong (0.00e+00)
+  EXIT succeeds       745 requests,     0 wrong (0.00e+00)
+  SPAWN fails         248 requests,     0 wrong (0.00e+00)
+  SPAWN succeeds      864 requests,     0 wrong (0.00e+00)

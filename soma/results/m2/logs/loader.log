@@ -1,18 +1,20 @@
-[slot 1 acquired by loader at 09:42:00]
-loader agent: D = 32, L = 2, H = 4, T = 61, 27942 parameters, seed 1, 1500 steps of 64, η = 0.003, 4 threads, at most 5.0 minutes
-step   250  loss 0.00367  tokens 0.99972  requests 0.9883  (70 s)
-step   500  loss 0.00011  tokens 1.00000  requests 1.0000  (109 s)
-step   750  loss 0.00000  tokens 1.00000  requests 1.0000  (194 s)
-step  1000  loss 0.00000  tokens 1.00000  requests 1.0000  (281 s)
-step  1203  loss 0.00000  tokens 1.00000  requests 1.0000  (301 s)
-stopped by the time limit after 1203 steps
+[slot 1 acquired by procfix-loader at 10:30:15]
+loader agent: D = 32, L = 2, H = 4, T = 61, 27942 parameters, seed 1, 2000 steps of 64, η = 0.003, 4 threads, at most 5.0 minutes
+step   250  loss 0.01315  tokens 0.99174  requests 0.7734  (unmasked; 31 s)
+step   500  loss 0.00067  tokens 0.99892  requests 0.9570  (unmasked; 46 s)
+step   750  loss 0.00440  tokens 0.99883  requests 0.9531  (unmasked; 60 s)
+step  1000  loss 0.00995  tokens 0.99897  requests 0.9590  (unmasked; 71 s)
+step  1250  loss 0.00749  tokens 0.99936  requests 0.9746  (unmasked; 83 s)
+step  1500  loss 0.00040  tokens 0.99946  requests 0.9785  (unmasked; 98 s)
+step  1750  loss 0.00175  tokens 0.99971  requests 0.9883  (unmasked; 114 s)
+step  2000  loss 0.00001  tokens 1.00000  requests 1.0000  (unmasked; 122 s)
 
-teacher-forced, 2000 fresh samples of loader: tokens wrong 0 of 84382 (0.00e+00); requests wrong 0 of 2000 (0.00e+00); 42.2 agent tokens per request
+teacher-forced, 2000 fresh samples of loader: tokens wrong 0 of 79516 (0.00e+00); requests wrong 0 of 2000 (0.00e+00); 39.8 agent tokens per request
   role        tokens    wrong       rate  first wrong
-  const        15669        0   0.00e+00            0
-  copy         31428        0   0.00e+00            0
-  count        11714        0   0.00e+00            0
-  decide        7857        0   0.00e+00            0
-  op           17714        0   0.00e+00            0
-  EXEC fails           94 requests,     0 wrong (0.00e+00)
-  EXEC succeeds      1906 requests,     0 wrong (0.00e+00)
+  const        12700        0   0.00e+00            0
+  copy         37120        0   0.00e+00            0
+  count         5424        0   0.00e+00            0
+  decide        7424        0   0.00e+00            0
+  op           16848        0   0.00e+00            0
+  EXEC fails          362 requests,     0 wrong (0.00e+00)
+  EXEC succeeds      1638 requests,     0 wrong (0.00e+00)
