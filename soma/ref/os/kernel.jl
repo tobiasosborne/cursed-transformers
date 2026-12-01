@@ -4,13 +4,28 @@
 # Details left open in ref/os/README.md:
 # - An out-of-range data address, invalid SYS number or invalid fetch is illegal. A
 #   taken branch must have an even target within the process's 64 bytes.
-# - FAULT chosen for a trap other than a page fault gets page 0. An illegal
-#   instruction or a failed FAULT sends EXIT ff directly, then asks for a pick.
+# - Pages with a nonzero backing block are read-only. Once the page walk succeeds,
+#   a write to one is illegal. An illegal instruction or a failed FAULT sends EXIT ff
+#   directly, then asks for a pick.
+# - FAULT chosen for a trap other than a page fault gets page 0. FAULT is only sent
+#   for an absent page. If the page is already present, a syscall sets F and keeps
+#   acc, a timer asks for a pick, and a page fault retries the instruction.
 # - A failed byte syscall (including SPAWN) sets F and leaves acc alone. A SPAWN
 #   reply outside the pid range is a failure for the caller. A valid reply clears F.
 # - Only executed instructions use up a slice. The budget counts instruction
 #   attempts and timer traps, so even repeated faults and misrouted timers are bounded.
-# - A stopped shadow has no outcome to compare. Its partial transcript is retained.
+# - A shadow replays an answer only at the same token position and for the same
+#   presented request. A mismatch or a reference exception leaves the outcome
+#   unknown and keeps the partial transcript.
+# - Decision agreement is counted for declines, model calls, and calls with multiple
+#   legal choices for the first token. For PICK that measures pids, and agreement
+#   still includes the slice. Procedures report agreement on model calls.
+# - A procedure gene with a shorter context uses that context plus one as its
+#   transcript limit. The limit cannot exceed the agent's limit.
+# - The trace includes pre-event processor state for each instruction attempt and
+#   timer, followed by final memory, the stop reason and the total steps.
+# - Seed zero supplies the canonical image and trace, which require all nine genes.
+#   Smoke runs with reference fallbacks write separate artifacts with agent sources.
 # - A doorbell with no current process is cleared without emitting a byte.
 
 const AGENT_ORDER = (:dispatcher, :scheduler, :process, :memory, :frame, :cache,
@@ -33,6 +48,19 @@ struct RequestRecord
     transcript::Transcript
 end
 
+struct ProcessorRecord
+    after_requests::Int
+    timer::Bool
+    pid::Int
+    pc::Int
+    opcode::Union{Nothing, Int}
+    operand::Union{Nothing, Int}
+    fault_page::Union{Nothing, Int}
+    acc::Int
+    failed::Bool
+    slice::Int
+end
+
 struct RequestDifference
     index::Int
     actual::Transcript
@@ -42,8 +70,15 @@ end
 Base.@kwdef mutable struct RequestStats
     requests::Int = 0
     exact::Int = 0
+    declined::Int = 0
+    declined_exact::Int = 0
+    invoked::Int = 0
+    invoked_exact::Int = 0
+    multiple::Int = 0
+    multiple_exact::Int = 0
     outcome_differences::Int = 0
     outcomes_unknown::Int = 0
+    reference_undefined::Int = 0
     faults::Dict{Symbol, Int} = Dict{Symbol, Int}()
     first_difference::Union{Nothing, RequestDifference} = nothing
 end
@@ -53,9 +88,12 @@ mutable struct System
     contexts::Vector{Context}
     console::Vector{Vector{UInt8}}
     agents::Dict{Symbol, Any}
+    limits::Dict{Symbol, Int}
     shadow::Bool
     stats::Dict{Symbol, RequestStats}
+    service_stats::Dict{Int, RequestStats}
     trace::Vector{RequestRecord}
+    processor_trace::Vector{ProcessorRecord}
     current::Union{Nothing, Int}
     slice::Int
     steps::Int
@@ -64,19 +102,23 @@ mutable struct System
 end
 
 """
-    System(; memory = boot_image(), models = Dict(), shadow = !isempty(models))
+    System(; memory = boot_image(), models = Dict(), limits = Dict(), shadow = !isempty(models))
 
 Make a machine from a copy of the boot image. Each agent can be `:reference` or
 a function. Procedure functions take tokens, and decision functions also take
 the allowed choices. Agents left out use their references.
+Procedure model limits can be reduced to fit their available context.
 """
-function System(; memory = boot_image(), models = Dict(), shadow = !isempty(models))
+function System(; memory = boot_image(), models = Dict(), limits = Dict(), shadow = !isempty(models))
     length(memory) == SPACES * PAGE || throw(DimensionMismatch("a machine has $(SPACES * PAGE) bytes"))
     all(name -> name in AGENT_ORDER, keys(models)) || throw(ArgumentError("unknown agent name"))
     agents = Dict{Symbol, Any}(name => get(models, name, :reference) for name in AGENT_ORDER)
-    System(copy(memory), [Context() for _ in 1:PIDS], [UInt8[] for _ in 1:PIDS], agents, shadow,
-           Dict(name => RequestStats() for name in AGENT_ORDER), RequestRecord[],
-           nothing, 0, 0, 0, :unbooted)
+    caps = Dict(name => min(AGENTS[name].limit, get(limits, name, AGENTS[name].limit))
+                for name in AGENT_ORDER)
+    System(copy(memory), [Context() for _ in 1:PIDS], [UInt8[] for _ in 1:PIDS], agents, caps,
+           shadow, Dict(name => RequestStats() for name in AGENT_ORDER),
+           Dict(service => RequestStats() for service in keys(SERVICES)), RequestRecord[],
+           ProcessorRecord[], nothing, 0, 0, 0, :unbooted)
 end
 
 function console_store!(memory, output, space, address)
@@ -95,13 +137,17 @@ end
 
 struct ShadowSendMismatch <: Exception end
 
+present_request(memory, request) = request[1] in (PICK, FRAME, EVICT) ?
+    [request[1]; present(memory, request[1]) .+ 1] : request
+
 function shadow_request!(memory, name, request, sends)
     next_send = 0
     function replay_post(r)
         next_send += 1
         next_send <= length(sends) || throw(ShadowSendMismatch())
         entry = sends[next_send]
-        entry.position == length(scribe.tokens) && entry.request == r || throw(ShadowSendMismatch())
+        entry.position == length(scribe.tokens) && entry.request == present_request(memory, r) ||
+            throw(ShadowSendMismatch())
         entry.reply
     end
     stored(space, address) = console_store!(memory, nothing, space, address)
@@ -109,18 +155,29 @@ function shadow_request!(memory, name, request, sends)
     try
         first(reference!(scribe))
     catch e
-        e isa ShadowSendMismatch || rethrow()
-        transcript(scribe, :send_mismatch)
+        transcript(scribe, e isa ShadowSendMismatch ? :send_mismatch : :reference_undefined)
     end
 end
 
-function compare!(stats, index, actual, shadow)
-    if shadow.outcome == :send_mismatch
+function count_request!(stats, index, actual, shadow; declined, invoked, multiple)
+    stats.requests += 1
+    stats.declined += declined
+    stats.invoked += invoked
+    stats.multiple += multiple
+    if actual.outcome in (:malformed, :overrun, :forbidden)
+        stats.faults[actual.outcome] = get(stats.faults, actual.outcome, 0) + 1
+    end
+    shadow === nothing && return
+    if shadow.outcome in (:send_mismatch, :reference_undefined)
         stats.outcomes_unknown += 1
+        stats.reference_undefined += shadow.outcome == :reference_undefined
     else
         stats.outcome_differences += actual.outcome != shadow.outcome
         if actual.tokens == shadow.tokens && actual.outcome == shadow.outcome
             stats.exact += 1
+            stats.declined_exact += declined
+            stats.invoked_exact += invoked
+            stats.multiple_exact += multiple
             return
         end
     end
@@ -140,11 +197,12 @@ function serve_request!(system, request, depth = 0)
     service = request[1]
     name = SERVICES[service][1]
     agent = AGENTS[name]
-    if service in (PICK, FRAME, EVICT)
-        request = [service; present(system.memory, service) .+ 1]
-    end
-    stats = system.stats[name]
-    stats.requests += 1
+    request = present_request(system.memory, request)
+    model = system.agents[name]
+    options = agent.kind == :decision ? legal(request) : ()
+    declined = any(isempty, options)
+    invoked = model !== :reference && !declined
+    multiple = invoked && agent.kind == :decision && length(first(options)) > 1
     index = length(system.trace) + 1
     push!(system.trace, RequestRecord(depth, name, Transcript(request, falses(length(request)), :pending)))
 
@@ -152,13 +210,16 @@ function serve_request!(system, request, depth = 0)
     sends = SendAnswer[]
     tokens_in_flight = request
     function post(r)
-        reply = answer(serve_request!(system, r, depth + 1).outcome)
-        system.shadow && push!(sends, SendAnswer(length(tokens_in_flight), r, reply))
+        child = serve_request!(system, r, depth + 1)
+        reply = answer(child.outcome)
+        if system.shadow
+            presented = child.tokens[1:1+SERVICES[r[1]][3]]
+            push!(sends, SendAnswer(length(tokens_in_flight), presented, reply))
+        end
         reply
     end
     output = system.current === nothing ? nothing : system.console[system.current + 1]
     stored(space, address) = console_store!(system.memory, output, space, address)
-    model = system.agents[name]
     actual = if model === :reference
         scribe = Scribe(system.memory, name, request; post, stored)
         tokens_in_flight = scribe.tokens
@@ -174,15 +235,13 @@ function serve_request!(system, request, depth = 0)
             tokens_in_flight = tokens
             model(tokens)
         end
-        run!(next_token, system.memory, name, request; post, stored, limit = agent.limit)
+        run!(next_token, system.memory, name, request; post, stored, limit = system.limits[name])
     end
 
     system.trace[index] = RequestRecord(depth, name, actual)
-    if actual.outcome in (:malformed, :overrun, :forbidden)
-        stats.faults[actual.outcome] = get(stats.faults, actual.outcome, 0) + 1
-    end
-    if before !== nothing
-        compare!(stats, index, actual, shadow_request!(before, name, request, sends))
+    shadow = before === nothing ? nothing : shadow_request!(before, name, request, sends)
+    for stats in (system.stats[name], system.service_stats[service])
+        count_request!(stats, index, actual, shadow; declined, invoked, multiple)
     end
     actual
 end
@@ -220,8 +279,14 @@ function trap!(system, code; page = 0)
     elseif service == EXIT
         exit_process!(system, pid, a)
     elseif service == FAULT
-        outcome = serve_request!(system, [FAULT, pid + 1, page + 1]).outcome
-        outcome isa Int || exit_process!(system, pid, 0xff)
+        if physical_address(system, pid, page * ROW_BYTES) === nothing
+            outcome = serve_request!(system, [FAULT, pid + 1, page + 1]).outcome
+            outcome isa Int || exit_process!(system, pid, 0xff)
+        elseif code == 8
+            pick!(system)
+        elseif code < 7
+            ctx.failed = true
+        end
     else
         outcome = if service == SPAWN
             spawn!(system, a)
@@ -249,22 +314,47 @@ end
 
 valid_pc(pc) = 0 <= pc < USER_BYTES && iseven(pc)
 
+function record_processor!(system; timer = false, opcode = nothing, operand = nothing,
+                           fault_page = nothing)
+    pid = system.current
+    ctx = system.contexts[pid + 1]
+    push!(system.processor_trace, ProcessorRecord(length(system.trace), timer, pid, ctx.pc,
+                                                 opcode, operand, fault_page, ctx.acc,
+                                                 ctx.failed, system.slice))
+end
+
 function instruction!(system)
     pid = system.current
     ctx = system.contexts[pid + 1]
     pc = ctx.pc
-    valid_pc(pc) || return exit_process!(system, pid, 0xff)
+    if !valid_pc(pc)
+        record_processor!(system)
+        return exit_process!(system, pid, 0xff)
+    end
     fetch = physical_address(system, pid, pc)
-    fetch === nothing && return trap!(system, 7; page = pc ÷ ROW_BYTES)
+    if fetch === nothing
+        page = pc ÷ ROW_BYTES
+        record_processor!(system; fault_page = page)
+        return trap!(system, 7; page)
+    end
     op, arg = Int(system.memory[fetch]), Int(system.memory[fetch + 1])
-    op <= OP_JNZ || return exit_process!(system, pid, 0xff)
-    op == OP_SYS && arg > 6 && return exit_process!(system, pid, 0xff)
 
     data = nothing
-    if op in (OP_LD, OP_ST, OP_ADD)
-        arg < USER_BYTES || return exit_process!(system, pid, 0xff)
+    if op in (OP_LD, OP_ST, OP_ADD) && arg < USER_BYTES
         data = physical_address(system, pid, arg)
-        data === nothing && return trap!(system, 7; page = arg ÷ ROW_BYTES)
+        if data === nothing
+            page = arg ÷ ROW_BYTES
+            record_processor!(system; opcode = op, fault_page = page)
+            return trap!(system, 7; page)
+        end
+    end
+    record_processor!(system; opcode = op, operand = arg)
+    op <= OP_JNZ || return exit_process!(system, pid, 0xff)
+    op == OP_SYS && arg > 6 && return exit_process!(system, pid, 0xff)
+    op in (OP_LD, OP_ST, OP_ADD) && data === nothing && return exit_process!(system, pid, 0xff)
+    if op == OP_ST
+        backing = at(SPACE.memory, BACKING << 8 | pid << 4 | (arg ÷ ROW_BYTES))
+        system.memory[backing] == 0 || return exit_process!(system, pid, 0xff)
     end
     jump = op == OP_JMP || (op == OP_JF && ctx.failed) || (op == OP_JNZ && ctx.acc != 0)
     jump && !valid_pc(arg) && return exit_process!(system, pid, 0xff)
@@ -303,6 +393,7 @@ function run_system!(system; budget = STEP_BUDGET)
         system.steps += 1
         if system.slice == 0
             system.timer_traps += 1
+            record_processor!(system; timer = true)
             trap!(system, 8)
         else
             instruction!(system)

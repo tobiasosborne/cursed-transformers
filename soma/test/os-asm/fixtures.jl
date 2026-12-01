@@ -1,9 +1,9 @@
 # Small genes and a Julia trace covering the assembly runner's operations and faults.
 # Run with make os-host-test, or julia --startup-file=no test/os-asm/fixtures.jl.
 
-include("../../ref/os/OS.jl")
-include("../../train/gene.jl")
-using .OS, .PicoGPT
+include("../smoke.jl")
+using .OS
+using .OS: VOCABULARY
 using .OS.Reference: OPEN, READ, LOAD, STORE, REPLY, FAIL, PAD
 using LinearAlgebra
 
@@ -13,31 +13,7 @@ BLAS.set_num_threads(1)
 
 digits(ds...) = collect(ds) .+ 1
 
-function write_fixture_trace(path, system)
-    byte(x) = string(x; base = 16, pad = 2)
-    mktemp(dirname(path)) do tmp, io
-        for r in system.trace
-            t = r.transcript
-            result = t.outcome isa Int ? byte(t.outcome) : string(t.outcome)
-            println(io, "R ", r.depth, ' ', r.name, ' ', result, " | ", join(t.tokens, ' '))
-        end
-        for pid in 0:OS.PIDS-1
-            p = OS.process_result(system, pid)
-            println(io, "p ", pid, ' ', isnothing(p.code) ? "-" : byte(p.code), ' ',
-                    isempty(p.output) ? "-" : bytes2hex(p.output))
-        end
-        memory = system.memory
-        hash = foldl((h, v) -> (h ⊻ v) * 0x100000001b3, memory; init = 0xcbf29ce484222325)
-        println(io, "memory ", string(hash; base = 16, pad = 16))
-        for offset in 0:64:length(memory)-1
-            println(io, "m ", string(offset; base = 16, pad = 4), ' ',
-                    bytes2hex(view(memory, offset+1:offset+64)))
-        end
-        println(io, "end ", length(system.trace))
-        close(io)
-        mv(tmp, path; force = true)
-    end
-end
+write_fixture_trace(path, system) = open(io -> write_smoke_trace(io, system), path, "w")
 
 # These zero-block models embed the last token or its position as a unit vector.
 # Each output row sums to zero, so layer normalization only scales the scores of
@@ -147,6 +123,7 @@ system = OS.System(; memory = start, models, shadow = false)
 for request in requests
     OS.serve_request!(system, request)
 end
+system.status = :requests_only
 @assert [r.transcript.outcome for r in system.trace] ==
     [OPEN, :fail, 0x12, 0xa1, 0xb2, 3, 2, :forbidden, 0x15, 3, 2,
      :malformed, :forbidden, :malformed, :fail, :overrun, :overrun]
@@ -155,8 +132,8 @@ end
 write_fixture_trace(joinpath(DIR, "runner.trace"), system)
 
 # A process already present at boot exercises the processor independently of training.
-# SPAWN fails, then the scheduler picks the resident process. A final missing data
-# page makes FAULT report a malformed request and the kernel sends EXIT ff.
+# SPAWN fails, then the scheduler picks the resident process. CLOSE and the timers
+# are misrouted to FAULT while page 0 is present. A store to a backed page exits ff.
 kernel_dir = joinpath(DIR, "kernel")
 mkpath(kernel_dir)
 for name in (:scheduler, :memory, :cache, :filesystem, :loader, :frame)
@@ -167,6 +144,8 @@ kernel_dispatch = [[OPEN] for _ in 1:VOCABULARY]
 for (i, service) in pairs(OS.DISPATCH)
     kernel_dispatch[i] = [service]
 end
+kernel_dispatch[4 + 1] = [FAULT]
+kernel_dispatch[8 + 1] = [FAULT]
 kernel_models[:dispatcher] = fixture(:dispatcher, kernel_dispatch; by_token = true, dir = kernel_dir)
 kernel_process = positions_for(:process)
 spell_after!(kernel_process, 2, [FAIL])
@@ -180,9 +159,11 @@ kernel_models[:driver] = fixture(:driver, kernel_driver; dir = kernel_dir)
 
 image = machine_memory()
 image[at(SPACE.process, 0x010)] = 1
-for v in 0:2
+for v in 0:3
     image[at(SPACE.memory, 0x010 + v)] = 0x10 + v
 end
+image[at(SPACE.memory, 0x113)] = 0xff
+image[at(SPACE.frames, 0x30)] = 0xaa
 program = UInt8[
     OS.OP_LDI, 0xfc, OS.OP_ADDI, 6, OS.OP_ST, 0x20, OS.OP_LD, 0x20,
     OS.OP_ADD, 0x20, OS.OP_JNZ, 0x0e, 0xff, 0xff, OS.OP_SYS, 4,
@@ -195,6 +176,9 @@ system = OS.System(; memory = image, models = kernel_models, shadow = false)
 @assert system.timer_traps == 2
 @assert OS.process_result(system, 1) == (; state = 0x02, output = UInt8[0x42], code = 0xff)
 @assert system.memory[at(SPACE.frames, 0x20)] == 2
+@assert system.memory[at(SPACE.frames, 0x30)] == 0xaa
 @assert system.memory[at(SPACE.driver, 1)] == 0
+@assert system.service_stats[FAULT].requests == 0
+@assert any(r -> r.pc == 0x10 && r.acc == 4 && r.failed, system.processor_trace)
 write(joinpath(kernel_dir, "boot.img"), image)
 write_fixture_trace(joinpath(kernel_dir, "trace"), system)

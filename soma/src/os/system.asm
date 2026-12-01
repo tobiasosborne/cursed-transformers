@@ -42,11 +42,20 @@ os_main:
     call os_instruction
     jmp .step
 .timer:
+    mov edi, 'T'
+    mov esi, -1
+    mov edx, -1
+    call os_trace_step
     mov edi, 8
     xor edx, edx                        ; page for a trap other than a fault
     call os_trap
     jmp .step
 .done:
+    lea rdi, [trace_finished]
+    lea rax, [trace_budget]
+    cmp dword [os_current], 0
+    cmovge rdi, rax
+    mov esi, [os_steps]
     jmp os_trace_end
 
 ; A STORE to the driver doorbell of exactly 01 writes the data byte to the
@@ -191,6 +200,12 @@ os_trap:
     call os_pick
     jmp .done
 .fault:
+    mov edi, ebx
+    mov esi, r14d
+    shl esi, 4
+    call os_address
+    test rax, rax
+    jnz .present
     mov dword [rsp], T_FAULT
     mov [rsp + 4], ebx
     mov [rsp + 8], r14d
@@ -199,6 +214,14 @@ os_trap:
     test rax, rax
     jns .done
     mov r13d, 0xff
+    jmp .exit
+.present:
+    cmp dword [rsp + 4], 8
+    je .pick
+    cmp dword [rsp + 4], 7
+    je .done
+    mov byte [r12 + CTX_FAIL], 1
+    jmp .done
 .exit:
     mov edi, ebx
     mov esi, r13d
@@ -240,6 +263,8 @@ os_instruction:
     push r12
     push r13
     push r14
+    mov r13d, -1                        ; opcode and argument before a successful fetch
+    mov r14d, -1
     mov ebx, [os_current]
     lea r12, [os_contexts]
     lea r12, [r12 + rbx*CTX_SIZE]
@@ -271,11 +296,22 @@ os_instruction:
     call os_address
     test rax, rax
     jz .page_fault
+    cmp r13d, OP_ST
+    jne .execute
+    mov ecx, ebx
+    shl ecx, 4
+    mov edx, r14d
+    shr edx, 4
+    or ecx, edx
+    lea rdx, [os_memory + MEMORY + 0x100]
+    cmp byte [rdx + rcx], 0
+    jne .illegal
     jmp .execute
 .check_sys:
     cmp r14d, 6
     ja .illegal
 .execute:
+    call .trace
     add byte [r12 + CTX_PC], 2
     dec dword [os_slice]
     cmp r13d, OP_SYS
@@ -328,16 +364,23 @@ os_instruction:
     jae .illegal
     test r14d, 1
     jnz .illegal
+    call .trace
     mov [r12 + CTX_PC], r14b
     dec dword [os_slice]
     jmp .done
 .page_fault:
-    mov edx, esi
-    shr edx, 4
+    mov r14d, esi
+    shr r14d, 4
+    lea edx, [r14 + 0x100]
+    mov edi, 'I'
+    mov esi, r13d
+    call os_trace_step
+    mov edx, r14d
     mov edi, 7
     call os_trap
     jmp .done
 .illegal:
+    call .trace
     mov edi, ebx
     mov esi, 0xff
     call os_exit_process
@@ -348,6 +391,74 @@ os_instruction:
     pop rbx
     ret
 
+.trace:
+    push rax                            ; the data address for a successful walk
+    mov edi, 'I'
+    mov esi, r13d
+    mov edx, r14d
+    call os_trace_step
+    pop rax
+    ret
+
+; edi is the event letter, esi the opcode, edx the operand. A negative field
+; is unavailable, and 0x100 plus a page number denotes a page fault.
+os_trace_step:
+    push rbx
+    push r12
+    push r13
+    push r14
+    mov r13d, esi
+    mov r14d, edx
+    mov ebx, [os_current]
+    lea r12, [os_contexts]
+    lea r12, [r12 + rbx*CTX_SIZE]
+    mov eax, edi
+    call putc
+    mov al, ' '
+    call putc
+    mov eax, ebx
+    call os_decimal
+    movzx eax, byte [r12 + CTX_PC]
+    call .field
+    mov eax, r13d
+    call .field
+    mov eax, r14d
+    call .field
+    movzx eax, byte [r12 + CTX_ACC]
+    call .field
+    mov al, ' '
+    call putc
+    movzx eax, byte [r12 + CTX_FAIL]
+    call os_decimal
+    mov al, ' '
+    call putc
+    mov eax, [os_slice]
+    call os_decimal
+    mov al, 10
+    call putc
+    pop r14
+    pop r13
+    pop r12
+    pop rbx
+    ret
+.field:
+    push rax
+    mov al, ' '
+    call putc
+    pop rax
+    test eax, eax
+    js .unavailable
+    cmp eax, 0x100
+    jb os_hexbyte
+    push rax
+    mov al, '@'
+    call putc
+    pop rax
+    jmp os_hexbyte
+.unavailable:
+    mov al, '-'
+    jmp putc
+
 section .data
 align 8
 os_image:   incbin OS_BOOT_IMAGE
@@ -356,6 +467,8 @@ os_image_end:
     %error "the boot image must contain ten spaces of 4096 bytes"
 %endif
 os_current: dd -1
+trace_finished: db "finished", 0
+trace_budget:   db "step_budget", 0
 
 section .bss
 alignb 4

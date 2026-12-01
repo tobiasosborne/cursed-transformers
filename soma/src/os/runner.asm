@@ -54,7 +54,7 @@ A_FRAME     equ 8
 
 ; A record is reserved at request entry, so the parent is printed before its children.
 ; The allowed SEND graph has at most three edges: process -> loader -> memory -> leaf.
-; At the limits below a node can start at most 24, 10 and 26 children, respectively:
+; At the limits below a node can start at most 24, 10 and 28 children, respectively:
 ; each SEND consumes at least 3, 6 and 2 tokens, plus at least one answer token
 ; except on the last SEND. The whole tree fits in 8192 records.
 R_DEPTH     equ 0
@@ -128,6 +128,10 @@ os_run:
     mov r15, [rcx + rbx*8]
     lea rcx, [os_limits]
     movzx ecx, byte [rcx + rbx]
+    mov rax, [r15 + G_T]
+    inc rax
+    cmp rcx, rax
+    cmova rcx, rax                      ; older genes may have less context
     mov [rbp - 8], rcx
     lea rcx, [os_send_masks]
     mov rcx, [rcx + rbx*8]
@@ -443,7 +447,7 @@ os_services:
     db A_FRAME, 0, A_CACHE, 0          ; FRAME, EVICT
     db A_DRIVER, 3, A_DRIVER, 2        ; DISK, PUT
 os_limits:
-    db 3, 12, 71, 77, 11, 97, 18, 62, 10
+    db 3, 12, 71, 84, 11, 97, 18, 62, 10
 os_send_masks:
     dq 0, 0, (1 << T_EXEC) | (1 << T_FREE), (1 << T_FRAME) | (1 << T_EVICT) | (1 << T_DISK)
     dq 0, 0, 0, (1 << T_BACK), 0

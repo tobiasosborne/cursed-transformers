@@ -22,7 +22,7 @@ OS_QEMU = $(OS_SLOT) sh -c '"$$@"; status=$$?; if [ "$$status" -ne 1 ]; then ech
           timeout $(OS_TIMEOUT) qemu-system-x86_64 $(ACCEL) -m 256 -display none -serial stdio \
           -nodefaults -nic none -monitor none -no-reboot -device isa-debug-exit,iobase=0xf4,iosize=4
 
-$(OS_FIXTURES) $(OS_KERNEL_FIXTURES) &: test/os-asm/fixtures.jl train/gene.jl $(wildcard ref/os/*.jl)
+$(OS_FIXTURES) $(OS_KERNEL_FIXTURES) &: test/os-asm/fixtures.jl test/smoke.jl train/gene.jl train/models.jl train/measure.jl $(wildcard ref/os/*.jl)
 	$(OS_SLOT) $(JULIA) -t 1 test/os-asm/fixtures.jl
 
 $(OS_DIR)/runner.elf: test/os-asm/host.asm test/os-asm/requests.asm $(OS_ASM) $(ENGINE) $(OS_FIXTURES)
@@ -30,7 +30,7 @@ $(OS_DIR)/runner.elf: test/os-asm/host.asm test/os-asm/requests.asm $(OS_ASM) $(
 	ld -o $@ $@.o
 
 os-host-test: $(OS_DIR)/runner.elf $(OS_DIR)/runner.trace
-	$(OS_DIR)/runner.elf > $(OS_DIR)/runner.host
+	$(OS_SLOT) $(OS_DIR)/runner.elf > $(OS_DIR)/runner.host
 	$(JULIA) -t 1 test/os-asm/compare.jl $(OS_DIR)/runner.trace $(OS_DIR)/runner.host
 
 $(OS_KERNEL_DIR)/kernel.elf: test/os-asm/host.asm src/os/system.asm $(OS_ASM) $(ENGINE) $(OS_KERNEL_FIXTURES)
@@ -41,7 +41,7 @@ $(OS_KERNEL_DIR)/kernel.bin: src/boot.asm src/os/boot.asm src/os/system.asm $(FI
 	nasm -f bin -DMAIN='"src/os/boot.asm"' $(OS_KERNEL_FLAGS) -o $@ $<
 
 os-kernel-test: $(OS_KERNEL_DIR)/kernel.elf $(OS_KERNEL_DIR)/trace
-	$(OS_KERNEL_DIR)/kernel.elf > $(OS_KERNEL_DIR)/host
+	$(OS_SLOT) $(OS_KERNEL_DIR)/kernel.elf > $(OS_KERNEL_DIR)/host
 	$(JULIA) -t 1 test/os-asm/compare.jl $(OS_KERNEL_DIR)/trace $(OS_KERNEL_DIR)/host
 
 os-kernel-boot-test: $(OS_KERNEL_DIR)/kernel.bin $(OS_KERNEL_DIR)/trace
@@ -58,7 +58,7 @@ $(OS_DIR)/smoke.bin: src/boot.asm src/os/boot.asm src/os/system.asm $(FIXED) $(O
 	nasm -f bin -DMAIN='"src/os/boot.asm"' -DOS_BOOT_IMAGE='"$(OS_BOOT_IMAGE)"' -o $@ $<
 
 os-smoke-host-test: $(OS_DIR)/smoke.elf $(OS_SMOKE_TRACE)
-	$(OS_DIR)/smoke.elf > $(OS_DIR)/smoke.host
+	$(OS_SLOT) $(OS_DIR)/smoke.elf > $(OS_DIR)/smoke.host
 	$(JULIA) -t 1 test/os-asm/compare.jl $(OS_SMOKE_TRACE) $(OS_DIR)/smoke.host
 
 os-boot-test: $(OS_DIR)/smoke.bin $(OS_SMOKE_TRACE)

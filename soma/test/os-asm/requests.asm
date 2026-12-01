@@ -16,6 +16,8 @@ os_main:
     lea rax, [fixture_end]
     cmp rbx, rax
     jb .request
+    lea rdi, [fixture_stopped]
+    xor esi, esi
     jmp os_trace_end
 
 os_after_store:
@@ -26,3 +28,4 @@ section .data
 fixture_memory:   incbin "build/os-asm/runner.img"
 fixture_requests: incbin "build/os-asm/runner.requests"
 fixture_end:
+fixture_stopped: db "requests_only", 0

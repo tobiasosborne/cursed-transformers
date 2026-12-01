@@ -1,4 +1,4 @@
-# Compare the assembly request and memory traces with Julia.
+# Compare the assembly request, processor and final state traces with Julia.
 # Run with julia --startup-file=no test/os-asm/compare.jl expected actual.
 
 function compare(expected, actual)
@@ -23,9 +23,16 @@ function compare(expected, actual)
     processes = [split(line) for line in a if startswith(line, "p ")]
     output = sum(length(hex2bytes(p[4])) for p in processes if p[4] != "-"; init = 0)
     length(processes) == 8 || error("expected eight process records")
-    last(a) == "end $(length(requests))" || error("the end record must give the request count")
-    println("ok  $actual: $(length(requests)) requests, $tokens tokens, $bytes memory bytes, ",
-            "$output console bytes, $(length(processes)) process records")
+    attempts = count(line -> startswith(line, "I "), a)
+    timers = count(line -> startswith(line, "T "), a)
+    steps = attempts + timers
+    trailer = split(last(a))
+    length(trailer) == 4 && trailer[1] == "end" && trailer[2] == string(length(requests)) &&
+        trailer[3] in ("finished", "step_budget", "requests_only") && trailer[4] == string(steps) ||
+        error("the end record must give the request count, stop reason and processor step count")
+    println("ok  $actual: $(length(requests)) requests, $tokens tokens, ",
+            "$attempts instruction attempts, $timers timers, $(trailer[3]) after $steps steps, ",
+            "$bytes memory bytes, $output console bytes, $(length(processes)) process records")
 end
 
 compare(ARGS...)

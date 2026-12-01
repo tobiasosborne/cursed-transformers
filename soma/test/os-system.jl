@@ -33,6 +33,8 @@ function reference_workload()
     end
     @test reference.status == :finished
     @test reference.timer_traps > 0
+    @test reference.steps == length(reference.processor_trace)
+    @test reference.timer_traps == count(r -> r.timer, reference.processor_trace)
     @test all(r -> isempty(r.faults), values(reference.stats))
 
     expected = (("", 0), ("soma\n", 0), ("B", 0x42), ("", 0), ("Hi\n", 0))
@@ -49,6 +51,17 @@ function reference_workload()
     @test all(iszero, view(reference.memory, OS.at(OS.SPACE.filesystem, 0x200):OS.at(OS.SPACE.filesystem, 0x2ff)))
 
     trace = reference.trace
+    requests(service) = [r.transcript for r in trace if r.transcript.tokens[1] == service]
+    @test [tr.tokens[2] for tr in requests(OS.SPAWN)] == collect(1:5)
+    @test [tr.outcome for tr in requests(OS.SPAWN)] == collect(0:4)
+    @test count(tr -> tr.tokens[2] == 7, requests(OS.TRAP)) == 6
+    @test count(tr -> tr.tokens[2] == 9, requests(OS.TRAP)) == reference.timer_traps
+    @test [(tr.tokens[2] - 1, tr.tokens[3] - 1) for tr in requests(OS.FAULT) if tr.tokens[3] >= 3] ==
+        [(1, 2), (2, 2), (2, 3)]
+    @test count(tr -> tr.tokens[2:3] == [1, 1] && tr.outcome == 0, requests(OS.DISK)) == 3
+    @test [tr.outcome for tr in requests(OS.READ)] == [Int.(codeunits(OS.CAT_BYTES)); :fail]
+    @test only(requests(OS.CLOSE)).outcome == 0
+
     first_evict = findfirst(r -> r.transcript.tokens[1] == OS.EVICT && r.transcript.outcome isa Int, trace)
     @test first_evict !== nothing
     cat_block = reference.memory[OS.at(OS.SPACE.loader, 0x010)]
@@ -82,7 +95,7 @@ function replay_workload(reference)
     @test length(replay.trace) == length(reference.trace)
     @test replay.memory == reference.memory
     @test replay.console == reference.console
-    @test replay.timer_traps == reference.timer_traps
+    @test replay.processor_trace == reference.processor_trace
     for (a, b) in zip(replay.trace, reference.trace)
         @test a.depth == b.depth && a.name == b.name
         @test a.transcript.tokens == b.transcript.tokens && a.transcript.outcome == b.transcript.outcome
@@ -90,10 +103,18 @@ function replay_workload(reference)
     for stats in values(replay.stats)
         @test stats.requests > 0
         @test stats.exact == stats.requests
+        @test stats.invoked_exact == stats.invoked == stats.requests - stats.declined
+        @test stats.declined_exact == stats.declined
+        @test stats.multiple_exact == stats.multiple <= stats.invoked
         @test stats.first_difference === nothing
-        @test stats.outcome_differences == stats.outcomes_unknown == 0
+        @test stats.outcome_differences == stats.outcomes_unknown == stats.reference_undefined == 0
         @test isempty(stats.faults)
     end
+    @test replay.stats[:scheduler].declined == 1
+    @test 0 < replay.stats[:scheduler].multiple < replay.stats[:scheduler].invoked
+    @test replay.stats[:frame].declined > 0
+    @test 0 < replay.stats[:frame].multiple < replay.stats[:frame].invoked
+    @test sum(s.requests for s in values(replay.service_stats)) == length(replay.trace)
 end
 
 function wrong_driver(reference)
@@ -125,6 +146,60 @@ end
     replay_workload(reference)
     wrong_driver(reference)
 
+    @testset "Seeded workloads" begin
+        @test OS.workload(0).image == OS.boot_image()
+        for seed in 1:8
+            work = OS.workload(seed)
+            @test work == OS.workload(seed)
+            @test work.image != OS.boot_image()
+            system = OS.System(; memory = work.image)
+            @test OS.run_system!(system) == :finished
+            for (pid, (output, code)) in enumerate(work.expected)
+                @test OS.process_result(system, pid - 1) == (; state = 0x02, output, code)
+            end
+            @test count(r -> r.transcript.tokens[1:2] == [OS.TRAP, 7], system.trace) == work.yields
+        end
+    end
+
+    @testset "Corrupted filesystem offset and undefined reference" begin
+        memory = OS.machine_memory()
+        fs = OS.SPACE.filesystem
+        memory[OS.at(fs, 0x200)] = 0x10
+        memory[OS.at(fs, 0x300)] = 0xff
+        memory[OS.at(fs, 0x10f)] = 0x25
+        memory[OS.at(fs, 0x25f)] = 0xa2
+        req = [OS.READ, 1, 1]
+        tr = first(OS.reference!(copy(memory), :filesystem, req))
+        models = Dict(:filesystem => OS.Reference.replay(tr))
+        system = OS.System(; memory, models)
+        @test OS.serve_request!(system, req).outcome == 0xa2
+        @test system.memory[OS.at(fs, 0x300)] == 0
+        @test system.stats[:filesystem].invoked_exact == 1
+        @test system.stats[:filesystem].reference_undefined == 0
+
+        fs_agent = OS.AGENTS[:filesystem]
+        function sometimes_undefined(scribe)
+            if scribe.memory[OS.at(fs, 0x300)] == 0xff
+                OS.emit!(scribe, :op => OS.LOAD)
+                throw(InexactError(:trunc, UInt8, 256))
+            end
+            fs_agent.serve(scribe)
+        end
+        OS.register!(OS.Agent(fs_agent.name, fs_agent.kind, fs_agent.limit,
+                              sometimes_undefined, fs_agent.sample))
+        try
+            system = OS.System(; memory, models)
+            @test OS.serve_request!(system, req).outcome == 0xa2
+            @test OS.serve_request!(system, [OS.PUT; OS.hex(0x55, 2)]).outcome == 0
+            stats = system.stats[:filesystem]
+            @test stats.reference_undefined == stats.outcomes_unknown == 1
+            @test stats.first_difference.shadow.tokens == [req; OS.LOAD]
+            @test stats.first_difference.shadow.outcome == :reference_undefined
+        finally
+            OS.register!(fs_agent)
+        end
+    end
+
     @testset "Divergent SEND and fault propagation" begin
         # The first BACK has the wrong page digit. Its reply is still 00, but the
         # loader's shadow must stop without borrowing that reply. The SPAWN shadow
@@ -149,6 +224,36 @@ end
         @test OS.process_result(system, 0).state == 0
     end
 
+    @testset "Nested decisions with different presented digits" begin
+        for service in (OS.FRAME, OS.EVICT)
+            image = OS.machine_memory()
+            flags = ones(UInt8, OS.FRAMES)
+            flags[1:2] .= service == OS.FRAME ? 0 : 1
+            for f in 0:OS.FRAMES-1
+                image[OS.at(OS.SPACE.memory, 0x203 | f << 4)] = flags[f+1]
+            end
+            image[OS.at(OS.SPACE.memory, 0x202)] = 0x37
+            image[OS.at(OS.SPACE.memory, 0x212)] = 0x48
+            request = [OS.FAULT, 1, 1]
+            # Replace the first LOAD and its answer with a STORE, so the SEND
+            # is at the same position but presents different frame information.
+            store = service == OS.FRAME ? [3, 0, 1] : [2, 0, 0]
+            script = [request; OS.STORE; 3; 1; store .+ 1; OS.SEND; OS.FRAME]
+            if service == OS.EVICT
+                append!(script, [OS.FAIL, OS.SEND, OS.EVICT])
+            end
+            append!(script, [OS.hex(1, 2); OS.REPLY; OS.hex(0, 2)])
+            model(tokens) = script[length(tokens) + 1]
+            system = OS.System(; memory = image, models = Dict(:memory => model))
+            @test OS.serve_request!(system, request).outcome == 0
+            @test system.trace[end].transcript.tokens[1] == service
+            @test system.trace[end].transcript.outcome == 1
+            @test system.stats[:memory].outcomes_unknown == 1
+            @test system.stats[:memory].first_difference.shadow.outcome == :send_mismatch
+            @test system.stats[:memory].first_difference.shadow.tokens[end] == service
+        end
+    end
+
     @testset "Different reply" begin
         model(tokens) = (OS.REPLY, 1, 2)[length(tokens) - 4]
         system = OS.System(; models = Dict(:memory => model))
@@ -171,6 +276,41 @@ end
         @test OS.run_system!(full) == :finished
         @test OS.process_result(full, 0).code == 0xff
         @test only(r.transcript.outcome for r in full.trace if r.transcript.tokens[1] == OS.EVICT) == :fail
+    end
+
+    @testset "A store to a disk-backed page is illegal after the walk" begin
+        image = OS.boot_image()
+        code = OS.at(OS.SPACE.disk, OS.ROW_BYTES)
+        image[code:code+3] = [OS.OP_LDI, 0xab, OS.OP_ST, 0x10]
+        data = OS.at(OS.SPACE.disk, 2 * OS.ROW_BYTES)
+        image[data] = 0x42
+        system = OS.System(; memory = image)
+        @test OS.run_system!(system) == :finished
+        @test OS.process_result(system, 0).code == 0xff
+        tries = [r for r in system.processor_trace if r.opcode == OS.OP_ST]
+        @test length(tries) == 2
+        @test tries[1].fault_page == 1
+        @test tries[2].operand == 0x10 && tries[2].fault_page === nothing
+        @test system.memory[OS.at(OS.SPACE.frames, 0x10)] == system.memory[data] == 0x42
+    end
+
+    @testset "Misrouted FAULT on a present page" begin
+        dispatch(tokens, _) = OS.digit(tokens[2]) in (6, 8) ? OS.FAULT : OS.DISPATCH[tokens[2]]
+        image = OS.boot_image()
+        code = OS.at(OS.SPACE.disk, OS.ROW_BYTES)
+        image[code:code+9] = [OS.OP_LDI, 0xaa, OS.OP_SYS, 6, OS.OP_JF, 6,
+                              OS.OP_LDI, 0x42, OS.OP_SYS, 0]
+        system = OS.System(; memory = image, models = Dict(:dispatcher => dispatch))
+        @test OS.run_system!(system; budget = 5) == :step_budget
+        @test system.steps == 5 && frames_agree(system)
+        branch = only(r for r in system.processor_trace if r.opcode == OS.OP_JF)
+        @test branch.failed && branch.acc == 0xaa
+        @test system.contexts[1].failed && system.contexts[1].acc == 0x42
+        @test OS.run_system!(system) == :finished
+        @test system.timer_traps == 1
+        @test system.service_stats[OS.FAULT].requests == 1
+        @test OS.process_result(system, 0).code == 0x42
+        @test frames_agree(system)
     end
 
     invalid = OS.choose((_, _) -> 99, [OS.TRAP, 1])

@@ -1,4 +1,4 @@
-; Write the machine's request and memory trace. Included by make os-host-test
+; Write the machine's request and final state trace. Included by make os-host-test
 ; and make os-boot-test. putc and puts come from the host or serial driver.
 
 section .text
@@ -54,10 +54,15 @@ os_trace_request:
     pop rbx
     ret
 
+; rdi is the stop reason string, esi the step count.
 os_trace_end:
     push rbx
     push r12
     push r13
+    push r14
+    push r15
+    mov r14, rdi
+    mov r15d, esi
     xor ebx, ebx
 .process:
     lea rsi, [trace_process]
@@ -109,8 +114,18 @@ os_trace_end:
     call puts
     mov eax, [os_request_count]
     call os_decimal
+    mov al, ' '
+    call putc
+    mov rsi, r14
+    call puts
+    mov al, ' '
+    call putc
+    mov eax, r15d
+    call os_decimal
     mov al, 10
     call putc
+    pop r15
+    pop r14
     pop r13
     pop r12
     pop rbx
