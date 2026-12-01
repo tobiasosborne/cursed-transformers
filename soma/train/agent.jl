@@ -5,8 +5,13 @@
 #
 # <name> is a key of OS.AGENTS (ref/os/): dispatcher, scheduler, process, memory, frame,
 # cache, driver, loader, filesystem. The model sees transcripts from the agent's `sample`:
-# random tables and a request, served by the reference, so no transcript is seen twice.
-# Only the agent's tokens are targets. A decision model is trained the same way; when it is
+# random tables and a request, served by the reference, drawn afresh at every step. Where an
+# agent has few distinct transcripts, the same ones come back again and again, and the "fresh
+# samples" of the measurement below largely repeat training transcripts (the dispatcher has 9
+# inputs; the process manager's evaluation overlapped training on 1,804 of 2,000 requests).
+# So a score here measures generalisation only for agents with many possible inputs; see
+# test/os-decisions.jl for scores on inputs training never saw. Only the agent's tokens are
+# targets. A decision model is trained the same way; when it is
 # measured, and when it runs, its choice is masked to the legal options (OS.legal).
 #
 # Training stops after `steps`, or after `minutes` of wall time, whichever comes first
