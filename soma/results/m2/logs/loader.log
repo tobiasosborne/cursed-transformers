@@ -1,0 +1,18 @@
+[slot 1 acquired by loader at 09:42:00]
+loader agent: D = 32, L = 2, H = 4, T = 61, 27942 parameters, seed 1, 1500 steps of 64, η = 0.003, 4 threads, at most 5.0 minutes
+step   250  loss 0.00367  tokens 0.99972  requests 0.9883  (70 s)
+step   500  loss 0.00011  tokens 1.00000  requests 1.0000  (109 s)
+step   750  loss 0.00000  tokens 1.00000  requests 1.0000  (194 s)
+step  1000  loss 0.00000  tokens 1.00000  requests 1.0000  (281 s)
+step  1203  loss 0.00000  tokens 1.00000  requests 1.0000  (301 s)
+stopped by the time limit after 1203 steps
+
+teacher-forced, 2000 fresh samples of loader: tokens wrong 0 of 84382 (0.00e+00); requests wrong 0 of 2000 (0.00e+00); 42.2 agent tokens per request
+  role        tokens    wrong       rate  first wrong
+  const        15669        0   0.00e+00            0
+  copy         31428        0   0.00e+00            0
+  count        11714        0   0.00e+00            0
+  decide        7857        0   0.00e+00            0
+  op           17714        0   0.00e+00            0
+  EXEC fails           94 requests,     0 wrong (0.00e+00)
+  EXEC succeeds      1906 requests,     0 wrong (0.00e+00)
