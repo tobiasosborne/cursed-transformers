@@ -9,8 +9,10 @@
 #
 # The rule: round robin, the first ready pid after c, cyclically, so c itself comes last;
 # the slice is always 4. The fixed layer keeps the choice (`remember!`: cell 000 the pid,
-# 001 the slice), so the next PICK starts after it. Masking keeps any answer legal: a wrong
-# pid costs fairness, never correctness.
+# 001 the slice), so the next PICK starts after it. Masking keeps any answer legal, so a
+# choice cannot corrupt a table; it can still change results: the order of picks decides
+# how far each process gets, and a slice of 1 spends a timer trap on every instruction, so
+# the step budget can run out before the work is done.
 #
 # The longest transcript is PICK, nine digits, pid and slice: 12 tokens. Trained with
 #     julia --startup-file=no -t 4 train/agent.jl agent=scheduler D=32 L=2 H=4 steps=2000 batch=128
@@ -29,14 +31,49 @@ function serve_scheduler(s::Scribe)
 end
 
 """
-A process table and a last pick as the running system has them. Half the samples are the
-system's own kind: pids are taken in order and never reused, so the first n rows are ready
-or exited and the rest empty. The other half have every row empty, ready or exited at
-random, so that the rule is learned for any table. At least one process is ready, always:
+A process table and a last pick, three samples in four as the running system presents them
+(*history*), the fourth drawn broadly (*broad*). At least one process is ready, always:
 with none the fixed layer does not ask.
+
+History: the system from boot (pid 0 ready, last pick 7), advanced by 0…24 picks. Each pick
+takes a ready pid, by the rule four times in five and any ready pid otherwise (as a model
+might); the picked process may spawn children (pids taken in order, never reused), then
+exits or yields. So the last pick is a ready or exited process, or 7 with row 7 empty at
+the first pick only.
+
+Broad: half the system's kind of table (the first n rows ready or exited, the rest empty),
+half every row empty, ready or exited at random; the last pick any pid, so that the rule
+is learned for any table.
 """
 function sample_scheduler(rng)
+    states, c = rand(rng) < 0.75 ? scheduler_history(rng) : scheduler_broad(rng)
     memory = machine_memory()
+    for p in 0:7
+        memory[at(SPACE.process, 0x000 | p << 4)] = states[p + 1]
+    end
+    memory[at(SPACE.scheduler, 0x000)] = c
+    reference!(memory, :scheduler, [PICK; present(memory, PICK) .+ 1])
+end
+
+"States 0…7 and the last pick, as the system has them after a random number of picks."
+function scheduler_history(rng)
+    while true
+        states, c, taken = [1; zeros(Int, 7)], 7, 1
+        for _ in 1:rand(rng, 0:24)
+            ready = [p for p in 0:7 if states[p + 1] == 1]
+            isempty(ready) && break
+            c = rand(rng) < 0.8 ? next_after(c, q -> states[q + 1] == 1) : rand(rng, ready)
+            for _ in 1:rand(rng, (0, 0, 0, 1, 1, 2))
+                taken < 8 && (states[taken + 1] = 1; taken += 1)
+            end
+            rand(rng) < 0.3 && (states[c + 1] = 2)
+        end
+        any(==(1), states) && return states, c
+    end
+end
+
+"States and a last pick drawn without history."
+function scheduler_broad(rng)
     states = if rand(rng, Bool)
         n = rand(rng, 1:8)
         ready = rand(rng)
@@ -48,11 +85,7 @@ function sample_scheduler(rng)
         taken = findall(!=(0), states)
         states[isempty(taken) ? rand(rng, 1:8) : rand(rng, taken)] = 1
     end
-    for p in 0:7
-        memory[at(SPACE.process, 0x000 | p << 4)] = states[p + 1]
-    end
-    memory[at(SPACE.scheduler, 0x000)] = rand(rng, 0:7)
-    reference!(memory, :scheduler, [PICK; present(memory, PICK) .+ 1])
+    states, rand(rng, 0:7)
 end
 
 register!(Agent(:scheduler, :decision, SCHEDULER_LIMIT, serve_scheduler, sample_scheduler))

@@ -1,13 +1,12 @@
-[slot 2 acquired by small-scheduler at 09:48:20]
+[slot 1 acquired by small-scheduler at 10:15:32]
 scheduler agent: D = 32, L = 2, H = 4, T = 11, 27942 parameters, seed 1, 2000 steps of 128, η = 0.003, 4 threads, at most 5.0 minutes
-step   250  loss 0.35288  tokens 0.87598  requests 0.7520  (59 s)
-step   500  loss 0.03334  tokens 0.98828  requests 0.9766  (95 s)
-step   750  loss 0.00113  tokens 0.99805  requests 0.9961  (122 s)
-step  1000  loss 0.01124  tokens 0.99902  requests 0.9980  (148 s)
-step  1250  loss 0.00128  tokens 1.00000  requests 1.0000  (168 s)
-step  1500  loss 0.00001  tokens 1.00000  requests 1.0000  (184 s)
-step  1750  loss 0.00000  tokens 1.00000  requests 1.0000  (212 s)
-step  2000  loss 0.00000  tokens 1.00000  requests 1.0000  (238 s)
+step   250  loss 0.16938  tokens 0.94238  requests 0.8848  (unmasked; 84 s)
+step   500  loss 0.01413  tokens 0.99512  requests 0.9902  (unmasked; 107 s)
+step   750  loss 0.00446  tokens 0.99512  requests 0.9902  (unmasked; 223 s)
+step  1000  loss 0.00042  tokens 1.00000  requests 1.0000  (unmasked; 261 s)
+step  1250  loss 0.00009  tokens 1.00000  requests 1.0000  (unmasked; 294 s)
+step  1338  loss 0.00002  tokens 1.00000  requests 1.0000  (unmasked; 300 s)
+stopped by the time limit after 1338 steps
 
 teacher-forced, 2000 fresh samples of scheduler: tokens wrong 0 of 4000 (0.00e+00); requests wrong 0 of 2000 (0.00e+00); 2.0 agent tokens per request
   role        tokens    wrong       rate  first wrong

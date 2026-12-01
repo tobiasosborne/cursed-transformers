@@ -9,8 +9,11 @@
 # through the machine (`choose` for a decision, `run!` for the driver) gives the same
 # tokens, outcome and memory; the longest transcript equals the agent's limit; the samplers
 # reach every case the running system will (every trap code, pid, frame, byte, block) and
-# never a decision with no legal option. And the COPY rule: the driver's disk → frame COPY
-# is allowed, any other COPY is :forbidden. Runs in well under a minute.
+# never a decision with no legal option. The legal mask, whole: for every presented PICK,
+# FRAME and EVICT, exactly the ready pids, slices 1…f, the free frames, the takeable frames;
+# with no legal option `choose` answers FAIL without asking the model. And the COPY rule:
+# the driver's disk → frame COPY is allowed, any other COPY is :forbidden; every block into
+# every frame, over bytes already there, with the exact transcript. Runs in about a minute.
 
 include(joinpath(dirname(@__DIR__), "ref", "os", "OS.jl"))
 using .OS, Random, Test
@@ -35,6 +38,43 @@ function check_decision(name, memory, request)
     @test m1 == m2
     @test length(roles) == length(tr.tokens)
     tr, roles, m1
+end
+
+"A model that must never be asked: choose calls it only when some option is legal."
+never_asked(tokens, allowed) = error("asked to choose with $(length(allowed)) options")
+
+@testset "the legal mask" begin
+    @test legal([TRAP, 4]) == [TRAP_SERVICES]
+    # PICK c s0…s7, every presented request: the ready pids, and every slice 1…f.
+    for c in 0:7, k in 0:3^8-1
+        s = digits(k; base = 3, pad = 8)
+        request = [PICK, c + 1, (s .+ 1)...]
+        ready = [p + 1 for p in 0:7 if s[p + 1] == 1]
+        if isempty(ready)
+            @test legal(request) == [Int[], collect(2:16)]
+            tr = choose(never_asked, request)
+            @test tr.outcome == :fail && tr.tokens == request && !any(tr.emitted)
+        else
+            @test legal(request) == [ready, [d + 1 for d in 1:15]]
+        end
+    end
+    # FRAME u0…u7: the free frames. EVICT h e0…e7: the takeable frames.
+    for k in 0:255
+        b = digits(k; base = 2, pad = 8)
+        free = [f + 1 for f in 0:7 if b[f + 1] == 0]
+        takeable = [f + 1 for f in 0:7 if b[f + 1] == 1]
+        @test legal([FRAME; b .+ 1]) == [free]
+        for h in 0:7
+            @test legal([EVICT; h + 1; b .+ 1]) == [takeable]
+        end
+        for (request, options) in (([FRAME; b .+ 1], free), ([EVICT; 4; b .+ 1], takeable))
+            isempty(options) || continue
+            tr = choose(never_asked, request)
+            @test tr.outcome == :fail && tr.tokens == request && !any(tr.emitted)
+        end
+    end
+    # A model that writes outside the mask is caught: the outcome is :malformed.
+    @test choose((tokens, allowed) -> 1, [PICK, 1, 2, 1, 1, 1, 1, 1, 1, 1]).outcome == :malformed
 end
 
 @testset "dispatcher" begin
@@ -166,19 +206,24 @@ end
         run!(replay(tr), m3, :driver, request; limit, stored = console)
         @test out == [v] && m3[at(SPACE.driver, 0x001)] == 0
         @test roles[4:9] == [:op, :const, :const, :const, :copy, :copy]
-        # DISK: block v into frame f, every block and frame.
-        f = v % 8
+    end
+    # DISK: every block b into every frame f, chosen independently, over a frame that
+    # already holds other bytes (none zero), so that even block 00 visibly overwrites it.
+    for b in 0:255, f in 0:7
         memory = disk_with_data()
-        request = [DISK; hex(v, 2); f + 1]
+        frame = at(SPACE.frames, f << 4)
+        memory[frame:frame+15] = rand(rng, 0x01:0xff, 16)
+        request = [DISK; hex(b, 2); f + 1]
         m1, m2 = copy(memory), copy(memory)
         tr, roles = reference!(m1, :driver, request)
-        block = at(SPACE.disk, v << 4)
-        frame = at(SPACE.frames, f << 4)
+        @test tr.tokens == [request; COPY; 9 + 1; hex(b, 2); 8 + 1; 0 + 1; f + 1; REPLY; 1; 1]
+        @test tr.emitted == [falses(4); trues(10)]
+        block = at(SPACE.disk, b << 4)
         expected = copy(memory)
         expected[frame:frame+15] = memory[block:block+15]
         @test m1 == expected
-        v == 0 && @test all(==(0), m1[frame:frame+15])
-        @test length(tr.tokens) == 14 && tr.outcome == 0
+        b == 0 && @test all(==(0), m1[frame:frame+15])
+        @test tr.outcome == 0
         again = run!(replay(tr), m2, :driver, request; limit)
         @test again.tokens == tr.tokens && again.outcome == tr.outcome && m1 == m2
         @test roles[5:11] == [:op, :const, :copy, :copy, :const, :const, :copy]
