@@ -65,6 +65,11 @@ A fault ends the request: `:malformed` (the grammar is broken), `:overrun` (long
 the agent's limit), `:forbidden` (a SEND or COPY the agent may not make). The sender of a
 request that faulted gets FAIL.
 
+**An answer is success only if it is exactly `0 0`.** Every agent that sends EXEC, FREE,
+BACK or DISK treats FAIL, and any other reply, as failure and takes its FAIL path (below).
+A wrong reply from one model therefore stops at the next agent instead of passing as an
+acknowledgment. (Added after the first review, 1 December 2026.)
+
 `MAY_SEND`: process manager → EXEC, FREE; loader → BACK; memory manager → FRAME, EVICT,
 DISK. `MAY_COPY`: driver, disk → frames.
 
@@ -111,8 +116,13 @@ Table 0, row p: field 0 the state (00 empty, 01 ready, 02 exited), field 1 the p
 SPAWN g    LOAD 0 0 0 ← s s   (… the next row while s s ≠ 00, rows 0…7)
            STORE 0 p 1 0 g    SEND EXEC p g ← 0 0    STORE 0 p 0 0 1    REPLY 0 p
            (FAIL if all eight rows are taken)
+           (SEND EXEC p g ← anything but 0 0: FAIL; the row stays empty)
 EXIT p c c STORE 0 p 0 0 2    STORE 0 p 2 c c    SEND FREE p ← 0 0    REPLY 0 0
+           (SEND FREE p ← anything but 0 0: FAIL; the state 02 and the code stay)
 ```
+
+Limit 71: SPAWN finding only the last row free, 2 + 8·6 + 6 + 6 + 6 + 3. EXIT is 24
+tokens, or 21–22 when FREE fails.
 
 A row once exited stays taken: pids are not reused today.
 
@@ -126,7 +136,10 @@ EXEC p g   LOAD 0 g 0 ← b b   SEND BACK p 0 b b ← 0 0
            LOAD 0 g 1 ← b b   SEND BACK p 1 b b ← 0 0
            LOAD 0 g 2 ← b b   SEND BACK p 2 b b ← 0 0
            LOAD 0 g 3 ← b b   SEND BACK p 3 b b ← 0 0    REPLY 0 0
+           (after any BACK answer other than 0 0: FAIL at once)
 ```
+
+Limit 62: 3 + 4·14 + 3.
 
 Nothing is read from disk here: pages come in when they are first touched (FAULT).
 
@@ -148,11 +161,19 @@ FAULT p v      LOAD 1 p v ← b b
                STORE 2 f 2 b b    STORE 2 f 3 0 1
                SEND DISK b b f ← 0 0                  the page's contents (block 00: zeros)
                REPLY 0 0
+                 or ← anything but 0 0:  STORE 0 p v 0 0    STORE 2 f 3 0 0    FAIL
+                                          (undo the page entry, free the frame again)
 
 FREE p         for v = 0…3:  LOAD 0 p v ← e e;  if e e ≠ 00:  STORE 2 f 3 0 0   STORE 0 p v 0 0
                (f is the low digit of e e)
                REPLY 0 0
 ```
+
+Limit 84: FAULT with an eviction and DISK answering a wrong reply. FAULT with eviction
+and success is 74, with a free frame 53; FREE with four pages present is 77; BACK 14. The
+frame head's limit is 10 (FRAME and eight digits, then the choice). FREE trusts the page
+table: if a wrong digit elsewhere left a stale entry, FREE can release a frame that now
+belongs to another process. Checking owners before releasing is not done (an open issue).
 
 ### Cache manager (decision): `EVICT h e0…e7` → frame. See Decisions.
 
