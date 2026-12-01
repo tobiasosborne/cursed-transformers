@@ -220,6 +220,11 @@ even pc; fetching it can fault too. After a fault is served, the instruction run
 | 8 | `JNZ a` | if acc ≠ 0: pc ← a |
 | other | | an illegal instruction: the process exits with code ff |
 
+**Read-only pages.** A page backed by a disk block (memory space `1 p v` ≠ 00) holds
+code or constants and is read-only: after a successful page walk, `ST` to it is an
+illegal instruction. So a page the cache manager takes back never holds a write that
+would be lost. Pages of zeros (block 00) are writable and never taken back.
+
 **Trap entry.** A trap is `TRAP c`, sent to the dispatcher; the request is then built from
 the service it chose and the trapping process (pid p, accumulator a = `a1 a0`, page v):
 
@@ -231,11 +236,13 @@ the service it chose and the trapping process (pid p, accumulator a = `a1 a0`, p
 | READ | `READ p a0` | likewise |
 | CLOSE | `CLOSE p a0` | likewise |
 | PUT | `PUT a1 a0` | likewise; the console writes the byte as the process's output |
-| FAULT | `FAULT p v` | the instruction runs again; FAIL → the fixed layer sends `EXIT p f f` (the process is killed) |
+| FAULT | `FAULT p v` (v: the faulting page; page 0 if the trap was not a page fault) | the instruction runs again; FAIL → the fixed layer sends `EXIT p f f` (the process is killed). FAULT is only sent for a page that is not present: if it is present, a syscall gets F ← 1, a timer goes on to PICK, a page fault retries |
 | PICK | `PICK` + presented digits | the chosen process runs for `slice` instructions |
 
 Syscalls other than exit and yield return to the same process, which continues its slice.
-A timer trap (8) comes when the slice is used up.
+A timer trap (8) comes when the slice is used up. Further details the contract left open (illegal
+addresses and SYS numbers, what counts against the step budget, failed SPAWN replies, a
+model's shorter context) are listed at the top of `ref/os/kernel.jl`.
 
 **Boot.** The fixed layer writes the boot image (`ref/os/workload.jl`): the disk, the
 loader's program table, the filesystem's tables; everything else is zero, except the
@@ -258,6 +265,17 @@ token. (Because an agent's tokens include every address and value it reads and w
 the same transcript means the same effect on memory.) Per agent the smoke test reports:
 requests served, the share served exactly, faults, and the first request where it
 differed.
+
+The shadow replays an answer only at the same token position and for the same presented
+request; when they differ, or the reference throws, the request's outcome is counted as
+unknown. Decisions the fixed layer answered itself (no legal option) are reported apart
+from the model's own choices, and among those the ones with more than one legal option.
+
+**Workloads.** `workload(seed)` in `ref/os/workload.jl`: seed 0 is the canonical workload
+(init, a greeting, cat, a sum over pages of zeros, a yielder); other seeds vary spawn
+order, disk layout, files and yields. The canonical run writes `build/m2/boot.img` and
+`build/m2/smoke.trace` (every request, instruction attempt and timer), which the assembly
+version must reproduce token for token (`make os-smoke-host-test os-boot-test`).
 
 **Models.** A procedure model writes greedy tokens through `run!`; a decision model writes
 through `choose`, masked to the legal options. A model's context is its agent's limit − 1.
