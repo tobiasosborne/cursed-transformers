@@ -12,7 +12,8 @@
 #     2  frames        row f (frame 0…7): field 0 the owner 0 p, field 1 the page 0 v,
 #                      field 2 the block, field 3 in use (01) or free (00)
 #
-# The procedure, exactly as in ref/os/README.md (← marks what the machine answers):
+# The procedure (ref/os/README.md; the failing DISK is new and not yet in the contract;
+# ← marks what the machine answers):
 #
 #     BACK p v b b   STORE 1 p v b b    REPLY 0 0
 #
@@ -25,18 +26,25 @@
 #                    STORE 2 f 2 b b    STORE 2 f 3 0 1
 #                    SEND DISK b b f ← 0 0                the page's contents
 #                    REPLY 0 0
+#                      or ← anything but 0 0 (FAIL, or another reply): undo what was
+#                      just installed, then fail
+#                    STORE 0 p v 0 0    STORE 2 f 3 0 0    FAIL
 #
 #     FREE p         for v = 0…3:  LOAD 0 p v ← e e;  if e e ≠ 00:  STORE 2 f 3 0 0   STORE 0 p v 0 0
 #                    (f is the low digit of e e)
 #                    REPLY 0 0
 #
-# Beyond the contract (ref/os/README.md says nothing on it): when DISK answers FAIL (the
-# driver faulted), FAULT replies 0 0 all the same; the page table already says present, and
-# the frame keeps whatever it held. The sampler never shows it (its DISK always answers 00).
+# A SEND answer counts as success only when it is exactly 0 0; anything else takes the
+# failure path. When DISK fails after an eviction, the page taken back stays taken back
+# (its entry is 00, its block is on disk, so a later FAULT brings it in again) and its
+# frame is left free.
 #
 # The longest transcripts:
-#     FREE with all four pages present:  2 + 4·(6 + 6 + 6) + 3 = 77 tokens = MEMORY_LIMIT
-#     FAULT with eviction:  3 + 6 + 3 + 4 + 3·6 + 5·6 + 7 + 3 = 74;  without: 3 + 6 + 4 + 5·6 + 7 + 3 = 53
+#     FAULT with eviction and a failing DISK:  3 + 6 + 3 + 4 + 3·6 + 5·6 + 7 + 2·6 + 1
+#                                              = 84 tokens = MEMORY_LIMIT
+#     FAULT with eviction:  3 + 6 + 3 + 4 + 3·6 + 5·6 + 7 + 3 = 74;  without: 53
+#     FAULT without eviction, failing DISK:  3 + 6 + 4 + 5·6 + 7 + 2·6 + 1 = 63
+#     FREE with all four pages present:  2 + 4·(6 + 6 + 6) + 3 = 77
 #     BACK: 5 + 6 + 3 = 14
 #
 # The head FRAME: the request as the fixed layer presents it is FRAME u0…u7 (u = the low
@@ -44,7 +52,7 @@
 # Its transcript is 9 + 1 = 10 tokens = FRAME_LIMIT. With no free frame the fixed layer
 # answers FAIL without asking it (reference! in core.jl).
 
-const MEMORY_LIMIT = 77
+const MEMORY_LIMIT = 84
 const FRAME_LIMIT = 10
 const FRAMES = 8                                    # frames 0…7 of user memory
 const PAGES = 4                                     # virtual pages 0…3 of each process
@@ -79,8 +87,13 @@ function fault!(s::Scribe, p, v)
     store!(s, mm_cell(FRAME_TABLE, f, 1), v, (:const, :copy, :const), (:const, :copy))
     store!(s, mm_cell(FRAME_TABLE, f, 2), b, (:const, :copy, :const), (:copy, :copy))
     store!(s, mm_cell(FRAME_TABLE, f, 3), 1, (:const, :copy, :const), (:const, :const))
-    send!(s, DISK, [b >> 4, b & 15, f])               # its answer is not looked at
-    reply!(s, 0, (:const, :const))
+    ok = send!(s, DISK, [b >> 4, b & 15, f]) == 0     # success only when exactly 0 0
+    # the path not taken: on success, STORE (the undoing); on failure, REPLY
+    branch!(s, ok ? STORE : REPLY)
+    ok && return reply!(s, 0, (:const, :const))
+    store!(s, mm_cell(PAGE_TABLE, p, v), 0, (:const, :copy, :copy), (:const, :const))
+    store!(s, mm_cell(FRAME_TABLE, f, 3), 0, (:const, :copy, :const), (:const, :const))
+    fail!(s)
 end
 
 function free!(s::Scribe, p)
@@ -114,7 +127,7 @@ end
 
 # ── The stub: SENDs answered as the rest of the system would ─────────────────────────────
 """
-    memory_post(memory) -> post
+    memory_post(memory; rng = nothing, odd = 0.0, disk = nothing) -> post
 
 Answers the memory manager's SENDs as the system would, reading the machine as it is:
 FRAME → `0 f`, the lowest free frame of the frame table (FAIL when all eight are in use);
@@ -122,22 +135,29 @@ EVICT → `0 f`, the first frame after the cache manager's last victim (cell 000
 cyclically, that is in use and backed by a block other than 00 (FAIL when there is none),
 and that victim is remembered; DISK → 00, and the block is copied into the frame, as the
 driver would do.
+
+In the running system FRAME and EVICT are models, which may give any legal choice: with
+`rng`, each answers a random legal frame instead with probability `odd`. With `disk` (an
+answer: [FAIL] or two digits other than 00), DISK answers that and copies nothing.
 """
-function memory_post(memory)
+function memory_post(memory; rng = nothing, odd = 0.0, disk = nothing)
+    other() = rng !== nothing && rand(rng) < odd
     function post(r)
         if r[1] == FRAME
             u = present(memory, FRAME)
-            f = findfirst(==(0), u)
-            f === nothing ? [FAIL] : hex(f - 1, 2)
+            free = findall(==(0), u)
+            isempty(free) && return [FAIL]
+            hex((other() ? rand(rng, free) : first(free)) - 1, 2)
         elseif r[1] == EVICT
             d = present(memory, EVICT)
             h, e = d[1], d[2:end]
             k = findfirst(i -> e[mod(h + i, FRAMES) + 1] == 1, 1:FRAMES)
             k === nothing && return [FAIL]
-            f = mod(h + k, FRAMES)
+            f = other() ? rand(rng, findall(==(1), e)) - 1 : mod(h + k, FRAMES)
             remember!(memory, [EVICT], [f + 1])
             hex(f, 2)
         elseif r[1] == DISK
+            disk === nothing || return disk
             b, f = digit(r[2]) << 4 | digit(r[3]), digit(r[4])
             src, dst = at(SPACE.disk, b * 16), at(SPACE.frames, f * 16)
             memory[dst:dst+15] = memory[src:src+15]
@@ -148,22 +168,37 @@ function memory_post(memory)
     end
 end
 
+"A failing DISK answer: FAIL or, as often, a reply other than 00."
+failing_disk(rng) = rand(rng, Bool) ? [FAIL] : hex(rand(rng, 1:255), 2)
+
 # ── Random tables ────────────────────────────────────────────────────────────────────────
+"The kinds of request the sampler draws, and how often (in hundredths)."
+const MEMORY_CASES = (back = 15, free = 35, fault_free = 20, fault_evict = 20, fault_none = 10)
+
 """
-    memory, request = memory_state(rng)
+    memory, request, case = memory_state(rng)
 
 A consistent random state of the memory manager's tables and a request on it. A few
 processes are alive (1…8); each page of a live process is backed by block 00 (data, about
 four in ten) or by a block 01…ff (code). Frames 0…7 are partly or wholly in use; a frame in
 use holds a page of a live process, whose entry says `1 f`; a free frame holds stale owner,
-page and block. Dead processes have empty page tables and stale backing. The request mix:
+page and block. Dead processes have empty page tables and stale backing. The case is
+drawn once (MEMORY_CASES), and only the state is drawn again until it fits the case:
 
-    BACK  15%     any p, v, b b
-    FREE  35%     a live process (with 0…4 pages present), sometimes a dead one
-    FAULT 50%     a page of a live process that is not present, with a free frame (40%),
-                  with all frames in use and some taken back (40%), or none (20%)
+    :back         15%   BACK, any p, v, b b
+    :free         35%   FREE, a live process (with 0…4 pages present), sometimes a dead one
+    :fault_free   20%   FAULT on a page of a live process that is not present; a frame free
+    :fault_evict  20%   all frames in use, some may be taken back
+    :fault_none   10%   all frames in use, none may be taken back (FAULT fails)
 """
 function memory_state(rng)
+    x = rand(rng, 1:100)
+    case = :back
+    for (k, w) in pairs(MEMORY_CASES)
+        x ≤ w && (case = k; break)
+        x -= w
+    end
+    what = case == :back ? BACK : case == :free ? FREE : FAULT
     while true
         memory = machine_memory()
         mput!(a, v) = (memory[at(SPACE.memory, a)] = v)
@@ -184,22 +219,19 @@ function memory_state(rng)
         d = at(SPACE.disk, 16)                                    # the disk; block 00 stays zeros
         rand!(rng, view(memory, d:d+PAGE-17))
 
-        x = rand(rng)
-        what = x < 0.15 ? BACK : x < 0.5 ? FREE : FAULT
-        case = what != FAULT ? :any : (y = rand(rng); y < 0.4 ? :free : y < 0.8 ? :evict : :none)
         pages = [(p, v) for p in alive for v in 0:PAGES-1]
         backed = [pv for pv in pages if mget(mm_cell(BACKING, pv...)) != 0]
         zero = [pv for pv in pages if mget(mm_cell(BACKING, pv...)) == 0]
         # which pages are present, and how many frames are in use
-        if case == :free || case == :any
-            used = case == :free ? rand(rng, 0:FRAMES-1) : rand(rng, 0:FRAMES)
-            used ≤ length(pages) - (case == :free) || continue
+        if case in (:back, :free, :fault_free)
+            used = case == :fault_free ? rand(rng, 0:FRAMES-1) : rand(rng, 0:FRAMES)
+            used ≤ length(pages) - (case == :fault_free) || continue
             present_pages = shuffle(rng, pages)[1:used]
-        elseif case == :evict
+        elseif case == :fault_evict
             length(pages) ≥ FRAMES + 1 && !isempty(backed) || continue
             first_one = rand(rng, backed)
             present_pages = [first_one; shuffle(rng, setdiff(pages, [first_one]))[1:FRAMES-1]]
-        else                                                      # :none: all in use, none backed
+        else                                                      # :fault_none: none backed
             length(zero) ≥ FRAMES && length(pages) ≥ FRAMES + 1 || continue
             present_pages = shuffle(rng, zero)[1:FRAMES]
         end
@@ -223,13 +255,27 @@ function memory_state(rng)
             isempty(absent) && continue
             request = [FAULT; hex.(rand(rng, absent), 1)...]
         end
-        return memory, request
+        return memory, request, case
     end
 end
 
+"""
+How often DISK fails in the sampler: of the FAULTs that reach it, 15 in 100 (about 6 in
+100 of all samples). At 6 in 100 of those FAULTs (2.4 in 100 samples) the trained model
+of 1 December got the failure path wrong 12 times of 47, copying p and v into the undoing
+STORE 0 p v 0 0 wrongly.
+"""
+const DISK_FAILS = 0.15
+
+"""
+One training transcript: a state and request (memory_state), served by the reference with
+the stub answering; FRAME and EVICT give a random legal frame one time in three, and DISK
+fails (FAIL or a reply other than 00) with probability DISK_FAILS.
+"""
 function sample_memory(rng)
-    memory, request = memory_state(rng)
-    reference!(memory, :memory, request; post = memory_post(memory))
+    memory, request, _ = memory_state(rng)
+    disk = rand(rng) < DISK_FAILS ? failing_disk(rng) : nothing
+    reference!(memory, :memory, request; post = memory_post(memory; rng, odd = 1/3, disk))
 end
 
 "A FRAME request as presented: each frame in use (1) or free (0), at least one free."
