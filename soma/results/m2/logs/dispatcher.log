@@ -1,0 +1,11 @@
+[slot 1 acquired by small-dispatcher at 09:38:37]
+dispatcher agent: D = 16, L = 1, H = 2, T = 2, 4566 parameters, seed 1, 200 steps of 64, η = 0.003, 4 threads, at most 5.0 minutes
+step    50  loss 1.06129  tokens 1.00000  requests 1.0000  (49 s)
+step   100  loss 0.17326  tokens 1.00000  requests 1.0000  (51 s)
+step   150  loss 0.07082  tokens 1.00000  requests 1.0000  (52 s)
+step   200  loss 0.05514  tokens 1.00000  requests 1.0000  (53 s)
+
+teacher-forced, 2000 fresh samples of dispatcher: tokens wrong 0 of 2000 (0.00e+00); requests wrong 0 of 2000 (0.00e+00); 1.0 agent tokens per request
+  role        tokens    wrong       rate  first wrong
+  decide        2000        0   0.00e+00            0
+  TRAP succeeds      2000 requests,     0 wrong (0.00e+00)

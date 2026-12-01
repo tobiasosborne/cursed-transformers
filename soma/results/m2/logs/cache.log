@@ -1,0 +1,15 @@
+[slot 2 acquired by small-cache at 09:56:42]
+cache agent: D = 32, L = 2, H = 4, T = 10, 27942 parameters, seed 1, 2000 steps of 128, η = 0.003, 4 threads, at most 5.0 minutes
+step   250  loss 0.04568  tokens 0.98828  requests 0.9883  (165 s)
+step   500  loss 0.04261  tokens 0.97852  requests 0.9785  (180 s)
+step   750  loss 0.00015  tokens 0.99805  requests 0.9980  (202 s)
+step  1000  loss 0.07145  tokens 1.00000  requests 1.0000  (223 s)
+step  1250  loss 0.00000  tokens 1.00000  requests 1.0000  (244 s)
+step  1500  loss 0.00000  tokens 1.00000  requests 1.0000  (267 s)
+step  1750  loss 0.00000  tokens 1.00000  requests 1.0000  (285 s)
+step  2000  loss 0.00000  tokens 1.00000  requests 1.0000  (294 s)
+
+teacher-forced, 2000 fresh samples of cache: tokens wrong 0 of 2000 (0.00e+00); requests wrong 0 of 2000 (0.00e+00); 1.0 agent tokens per request
+  role        tokens    wrong       rate  first wrong
+  decide        2000        0   0.00e+00            0
+  EVICT succeeds     2000 requests,     0 wrong (0.00e+00)

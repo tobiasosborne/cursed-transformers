@@ -1,0 +1,16 @@
+[slot 1 acquired by small-driver at 09:40:06]
+driver agent: D = 32, L = 2, H = 4, T = 17, 27942 parameters, seed 1, 600 steps of 64, η = 0.003, 4 threads, at most 5.0 minutes
+step   100  loss 0.57650  tokens 0.84574  requests 0.0234  (46 s)
+step   200  loss 0.19811  tokens 0.95628  requests 0.5293  (54 s)
+step   300  loss 0.01714  tokens 0.99736  requests 0.9668  (60 s)
+step   400  loss 0.00243  tokens 0.99984  requests 0.9980  (66 s)
+step   500  loss 0.00037  tokens 1.00000  requests 1.0000  (70 s)
+step   600  loss 0.00021  tokens 1.00000  requests 1.0000  (74 s)
+
+teacher-forced, 2000 fresh samples of driver: tokens wrong 0 of 25070 (0.00e+00); requests wrong 0 of 2000 (0.00e+00); 12.5 agent tokens per request
+  role        tokens    wrong       rate  first wrong
+  const        15070        0   0.00e+00            0
+  copy          4986        0   0.00e+00            0
+  op            5014        0   0.00e+00            0
+  DISK succeeds       986 requests,     0 wrong (0.00e+00)
+  PUT succeeds       1014 requests,     0 wrong (0.00e+00)
