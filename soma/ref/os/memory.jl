@@ -12,8 +12,8 @@
 #     2  frames        row f (frame 0…7): field 0 the owner 0 p, field 1 the page 0 v,
 #                      field 2 the block, field 3 in use (01) or free (00)
 #
-# The procedure (ref/os/README.md; the failing DISK is new and not yet in the contract;
-# ← marks what the machine answers):
+# The procedure (ref/os/README.md, which includes the failing DISK; ← marks what the
+# machine answers):
 #
 #     BACK p v b b   STORE 1 p v b b    REPLY 0 0
 #
@@ -34,8 +34,8 @@
 #                    (f is the low digit of e e)
 #                    REPLY 0 0
 #
-# A SEND answer counts as success only when it is exactly 0 0; anything else takes the
-# failure path. When DISK fails after an eviction, the page taken back stays taken back
+# DISK's answer counts as success only when it is exactly 0 0; anything else takes the
+# failure path. (FRAME and EVICT answer 0 f, a frame; FAIL from them means none.) When DISK fails after an eviction, the page taken back stays taken back
 # (its entry is 00, its block is on disk, so a later FAULT brings it in again) and its
 # frame is left free.
 #
