@@ -228,8 +228,10 @@ function choose(agent, request)
     options = legal(request)
     any(isempty, options) && return Transcript(tokens, emitted, :fail)
     for allowed in options
-        push!(tokens, agent(tokens, allowed))
+        token = agent(tokens, allowed)
+        push!(tokens, token)
         push!(emitted, true)
+        token in allowed || return Transcript(tokens, emitted, :malformed)
     end
     chosen = tokens[length(request)+1:end]
     outcome = request[1] == TRAP ? chosen[1] : foldl((v, t) -> v << 4 | digit(t), chosen; init = 0)
@@ -250,10 +252,11 @@ struct Scribe
     roles::Vector{Symbol}
     other::Vector{Int}
     post::Function              # serves a SEND: request tokens → answer tokens
+    stored::Union{Nothing, Function}
 end
-Scribe(memory, name, request; post = r -> [FAIL]) =
+Scribe(memory, name, request; post = r -> [FAIL], stored = nothing) =
     Scribe(memory, name, collect(Int, request), falses(length(request)),
-           fill(:machine, length(request)), Int[], post)
+           fill(:machine, length(request)), Int[], post, stored)
 
 branch!(s::Scribe, other...) = (empty!(s.other); append!(s.other, other))
 
@@ -293,6 +296,8 @@ end
 function store!(s::Scribe, a, v, roles = (:const, :copy, :copy), values = (:copy, :copy))
     emit!(s, :op => STORE, roled(roles, a)..., roled(values, v)...)
     s.memory[own(s, a)] = v
+    s.stored === nothing || s.stored(SPACE[s.name], a)
+    v
 end
 
 "COPY: rows are three digits, space, table, row."
@@ -342,20 +347,24 @@ const AGENTS = Dict{Symbol, Agent}()
 register!(a::Agent) = (AGENTS[a.name] = a)
 
 """
-    reference!(memory, name, request; post) -> (transcript, roles)
+    reference!(memory, name, request; post, stored) -> (transcript, roles)
 
 The reference agent `name` serves `request` on the machine's memory, sending through
 `post`. For a decision, the fixed layer's part is done too: no legal option gives :fail,
-and the choice is remembered (`remember!`).
+and the choice is remembered (`remember!`). The optional STORE hook works as in `run!`.
+`reference!(scribe)` lets a caller keep the partial transcript if its SEND callback stops it.
 """
-function reference!(memory, name, request; post = r -> [FAIL])
-    a = AGENTS[name]
-    s = Scribe(memory, name, request; post)
-    if a.kind == :decision && any(isempty, legal(request))
+reference!(memory, name, request; post = r -> [FAIL], stored = nothing) =
+    reference!(Scribe(memory, name, request; post, stored))
+
+function reference!(s::Scribe)
+    a = AGENTS[s.name]
+    request_length = length(s.tokens)
+    if a.kind == :decision && any(isempty, legal(s.tokens))
         return transcript(s, :fail), s.roles
     end
     outcome = a.serve(s)
-    a.kind == :decision && remember!(memory, request, s.tokens[length(request)+1:end])
+    a.kind == :decision && remember!(s.memory, s.tokens, s.tokens[request_length+1:end])
     transcript(s, outcome), s.roles
 end
 
@@ -384,7 +393,8 @@ function spell(tr::Transcript)
     for t in eachindex(tr.tokens)
         t > 1 && !tr.emitted[t] && tr.emitted[t - 1] && push!(words, "←")
         tr.tokens[t] ≥ OPEN && t > 1 && push!(words, " ")
-        push!(words, WORDS[tr.tokens[t]])
+        token = tr.tokens[t]
+        push!(words, checkbounds(Bool, WORDS, token) ? WORDS[token] : "<$token>")
     end
     join(words, ' ')
 end
