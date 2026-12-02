@@ -1,0 +1,8 @@
+# Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39 13.3.0 NASM version 2.16.01 cpu 48
+# case   calibrated_cyc_min  median  max   TSC/op_min median  ref_TSC/add   samples
+add_cal_lat                     1.000    1.000    1.191    0.866    0.866   0.8659  13
+paired16_group_tp               1.000    1.000    1.149    0.866    0.866   0.8659  13
+paired16_group_bcast_tp         1.001    1.003    1.307    0.872    0.874   0.8710  13
+i16_group_tp                    1.000    1.000    1.165    0.871    0.871   0.8710  13
+pop_xor_group_tp                0.508    0.509    0.869    0.442    0.444   0.8710  13
+vpgatherdd_plus_mask_tp        16.339   16.596   17.256   14.150   14.373   0.8661  13
